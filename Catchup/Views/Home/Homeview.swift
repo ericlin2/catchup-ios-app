@@ -6,66 +6,55 @@
 //
 
 import SwiftUI
-import FirebaseAuth
 
 struct HomeView: View {
-    @EnvironmentObject var session: SessionController
-    @StateObject private var home = HomeController(session: SessionController())
+    @StateObject private var controller = HomeController()
 
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    HStack {
-                        VStack(alignment: .leading) {
-                            Text("CatchUp").font(.title).bold()
-                            Text("Daily reflections with friends").font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button {
-                            try? FirebaseService.shared.auth.signOut()
-                        } label: {
-                            Image(systemName: "rectangle.portrait.and.arrow.right").imageScale(.large)
-                        }
-                        .accessibilityLabel("Sign out")
-                    }
-                    .listRowSeparator(.hidden)
-                }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
 
-                // Placeholder cards (replace later with answers feed)
-                Section("Today") {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Your daily prompt")
-                            .font(.headline)
-                        Text("What’s one belief you’ve changed this year and why?")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Button("Answer now") { /* navigate to compose later */ }
-                            .buttonStyle(.bordered)
-                    }
-                    .padding(.vertical, 4)
-                }
+                    // MARK: Feed section
+                    Text("Feed")
+                        .font(.title3.weight(.semibold))
+                        .padding(.horizontal, 20)
 
-                Section("Friends") {
-                    ForEach(0..<3) { i in
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack {
-                                Circle().frame(width: 36, height: 36)
-                                VStack(alignment: .leading) {
-                                    Text("Friend \(i+1)").font(.headline)
-                                    Text("@username\(i+1)").font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text("2h").font(.caption2)
-                            }
-                            Text("Sample answer preview…").font(.body)
-                        }
-                        .padding(.vertical, 4)
+                    HeroPager(answers: controller.heroAnswers)
+                        .padding(.horizontal, 20)
+
+                    // MARK: Send Questions to Friends
+                    Text("Send Questions to Friends!")
+                        .font(.title3.weight(.semibold))
+                        .padding(.horizontal, 20)
+                        .padding(.top, 8)
+
+                    CategoryGrid()
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 100)   // space for floating tab bar
+                }
+            }
+            .navigationTitle("Catch Up")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: { /* open side menu later */ }) {
+                        Image(systemName: "line.3.horizontal")
+                    }
+                }
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button(action: { /* notifications */ }) {
+                        Image(systemName: "bell")
+                    }
+                    Button(action: { /* add friend */ }) {
+                        Image(systemName: "person.badge.plus")
                     }
                 }
             }
-            .listStyle(.insetGrouped)
-            .navigationTitle("Home")
+            .overlay(alignment: .bottom) {
+                FloatingTabBar()
+                    .padding(.bottom, 16)
+            }
         }
     }
 }

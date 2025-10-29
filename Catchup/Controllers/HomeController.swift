@@ -10,19 +10,37 @@ import Combine
 
 @MainActor
 final class HomeController: ObservableObject {
-    @Published var greeting: String = "Welcome!"
-    private let session: SessionController
+    // “Most recent friend answer” + (optional) a few more for the pager dots
+    @Published var heroAnswers: [AnswerCardVM] = []
 
-    init(session: SessionController) {
-        self.session = session
-        Task { updateGreeting() }
-    }
+    init() { loadMock() }        // replace with loadFromFirestore() later
 
-    private func updateGreeting() {
-        if let name = session.user?.displayName {
-            greeting = "Hey \(name) 👋"
-        } else {
-            greeting = "Welcome!"
-        }
+    func loadMock() {
+        heroAnswers = [
+            .init(id: "ans_001",
+                  promptText: "What does happiness mean to you?",
+                  authorName: "John Pork",
+                  avatarSystemImage: "person.crop.circle.fill",
+                  createdAt: Date()),
+            .init(id: "ans_002",
+                  promptText: "What are you grateful for today?",
+                  authorName: "Jane",
+                  avatarSystemImage: "person.circle.fill",
+                  createdAt: Date().addingTimeInterval(-3600)),
+            .init(id: "ans_003",
+                  promptText: "What’s a belief you changed this year?",
+                  authorName: "Eric",
+                  avatarSystemImage: "person.crop.square.fill",
+                  createdAt: Date().addingTimeInterval(-7200))
+        ]
     }
+}
+
+/// Lightweight VM for the hero card (keeps View decoupled from the raw Firestore model)
+struct AnswerCardVM: Identifiable, Hashable {
+    let id: String
+    let promptText: String
+    let authorName: String
+    let avatarSystemImage: String
+    let createdAt: Date
 }

@@ -4,7 +4,6 @@
 //
 //  Created by Nick Jitjang on 10/29/25.
 //
-
 import SwiftUI
 
 struct HeroPager: View {
@@ -67,7 +66,7 @@ struct HeroAnswerCard: View {
 
                 Spacer()
 
-                Button { /* like */ } label {
+                Button(action: { /* like */ }) {
                     Image(systemName: "heart.fill")
                         .foregroundStyle(.white)
                         .padding(8)
@@ -89,3 +88,4 @@ struct HeroAnswerCard: View {
         .shadow(color: .black.opacity(0.08), radius: 10, y: 6)
     }
 }
+
