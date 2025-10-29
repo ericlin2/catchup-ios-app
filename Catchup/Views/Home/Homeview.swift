@@ -31,17 +31,11 @@ struct HomeView: View {
 
                     CategoryGrid()
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 100)   // space for floating tab bar
                 }
             }
             .navigationTitle("Catch Up")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(action: { /* open side menu later */ }) {
-                        Image(systemName: "line.3.horizontal")
-                    }
-                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button(action: { /* notifications */ }) {
                         Image(systemName: "bell")
@@ -50,10 +44,6 @@ struct HomeView: View {
                         Image(systemName: "person.badge.plus")
                     }
                 }
-            }
-            .overlay(alignment: .bottom) {
-                FloatingTabBar()
-                    .padding(.bottom, 16)
             }
         }
     }

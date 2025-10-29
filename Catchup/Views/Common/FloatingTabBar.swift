@@ -8,13 +8,13 @@
 import SwiftUI
 
 struct FloatingTabBar: View {
-    @State private var selected: Int = 0
+    @EnvironmentObject var router: TabRouter
     var body: some View {
         HStack(spacing: 28) {
-            TabIcon("greetingcard", idx: 0, selected: $selected)
-            TabIcon("star", idx: 1, selected: $selected)
-            TabIcon("text.bubble.fill", idx: 2, selected: $selected)
-            TabIcon("person.fill", idx: 3, selected: $selected)
+            TabIcon(systemName: "greetingcard", tab: .home)
+            TabIcon(systemName: "star", tab: .prompt)
+            TabIcon(systemName: "text.bubble.fill", tab: .inbox)
+            TabIcon(systemName: "person.fill", tab: .profile)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
@@ -27,23 +27,22 @@ struct FloatingTabBar: View {
 }
 
 private struct TabIcon: View {
+    @EnvironmentObject var router: TabRouter
     let systemName: String
-    let idx: Int
-    @Binding var selected: Int
-    init(_ name: String, idx: Int, selected: Binding<Int>) {
-        self.systemName = name; self.idx = idx; self._selected = selected
-    }
+    let tab: AppTab
+
     var body: some View {
         Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) { selected = idx }
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+                router.selected = tab
+            }
         } label: {
             Image(systemName: systemName)
                 .imageScale(.large)
-                .font(selected == idx ? .system(size: 20, weight: .semibold) : .system(size: 20, weight: .regular))
-                .foregroundStyle(selected == idx ? Color.accentColor : Color.primary)
+                .foregroundStyle(router.selected == tab ? Color.accentColor : Color.secondary)
                 .padding(10)
                 .background(
-                    Circle().fill(selected == idx ? Color.accentColor.opacity(0.12) : .clear)
+                    Circle().fill(router.selected == tab ? Color.accentColor.opacity(0.12) : .clear)
                 )
         }
         .buttonStyle(.plain)
