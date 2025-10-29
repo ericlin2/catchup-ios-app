@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyDL3NjubWsjZJ3Ty2OzvynfH9Htkszk3RY</string>
+	<key>GCM_SENDER_ID</key>
+	<string>546497184791</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>proj.Catchup</string>
+	<key>PROJECT_ID</key>
+	<string>mobile-app-dd30d</string>
+	<key>STORAGE_BUCKET</key>
+	<string>mobile-app-dd30d.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:546497184791:ios:fd2b16228a2ff36ca08852</string>
+</dict>
+</plist>
