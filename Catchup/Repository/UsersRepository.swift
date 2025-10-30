@@ -16,7 +16,7 @@ protocol UsersRepositoryType {
 }
 
 final class UsersRepository: UsersRepositoryType {
-    private let db: Firestore
+    fileprivate let db: Firestore
     init(db: Firestore = FirebaseService.shared.db) { self.db = db }
 
     func get(uid: String) async throws -> User {
