@@ -22,6 +22,7 @@ final class SessionController: ObservableObject {
                     self.user = try? await self.usersRepo.get(uid: uid)
                 } else {
                     self.user = nil
+                    /*comment*/
                 }
             }
         }
