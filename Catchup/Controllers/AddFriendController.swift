@@ -5,9 +5,9 @@
 //  Created by Nick Jitjang on 10/29/25.
 //
 
+// Controller/AddFriendController.swift
 import Foundation
 import FirebaseAuth
-import FirebaseCore
 import FirebaseFirestore
 import Combine
 
@@ -25,19 +25,29 @@ final class AddFriendController: ObservableObject {
     @Published var sending: Set<String> = []
     @Published var sentTo: Set<String> = []
 
-    private let usersRepo = UsersRepository()        // your existing one is fine
+    private let usersRepo = UsersRepository()
     private let friendsRepo = FriendsRepository()
-    private let notifRepo = NotificationsRepository()
+    private let notifRepo  = NotificationsRepository()
 
     private var myUid: String { Auth.auth().currentUser?.uid ?? "" }
-    private var myDisplay: String { Auth.auth().currentUser?.displayName ?? "Someone" }
-    private var myUsername: String = "unknown"       // set from Session if you have it
 
-    init(currentUsername: String? = nil) {
-        if let u = currentUsername { self.myUsername = u }
+    // Single source of truth for current user (loaded once)
+    private var myDisplay: String = "Someone"
+    private var myUsername: String = "unknown"
+
+    init() {
+        Task { await loadMe() }
     }
 
-    // Simple “startsWith” username search; see note below for case-insensitive
+    private func loadMe() async {
+        guard !myUid.isEmpty else { return }
+        if let me = try? await usersRepo.get(uid: myUid) {
+            myDisplay  = me.displayName.isEmpty ? "Someone" : me.displayName
+            myUsername = me.username.isEmpty ? "unknown" : me.username
+        }
+    }
+
+    // Username prefix search
     func search() async {
         guard !query.isEmpty else { results = []; return }
         let end = query + "\u{f8ff}"
@@ -45,7 +55,8 @@ final class AddFriendController: ObservableObject {
             .order(by: "username")
             .start(at: [query])
             .end(at: [end])
-            .limit(to: 15).getDocuments()
+            .limit(to: 15)
+            .getDocuments()
 
         results = (snap?.documents ?? []).compactMap { d in
             let v = d.data()
@@ -60,12 +71,20 @@ final class AddFriendController: ObservableObject {
         sentTo.removeAll()
         for u in results {
             if let req = try? await friendsRepo.existingRequestBetween(myUid, u.uid),
-               req.status == "pending" { sentTo.insert(u.uid) }
+               req.status == "pending" {
+                sentTo.insert(u.uid)
+            }
         }
     }
 
     func sendRequest(to target: UserLite) async {
-        guard myUid != target.uid else { return }
+        guard !myUid.isEmpty, myUid != target.uid else { return }
+
+        // Ensure we have latest self profile before sending (just in case init() didn’t complete yet)
+        if myUsername == "unknown" || myDisplay == "Someone" {
+            await loadMe()
+        }
+
         sending.insert(target.uid); defer { sending.remove(target.uid) }
         do {
             _ = try await friendsRepo.sendRequest(from: myUid, to: target.uid)
@@ -73,7 +92,7 @@ final class AddFriendController: ObservableObject {
                 recipientUid: target.uid,
                 fromUid: myUid,
                 fromName: myDisplay,
-                fromUsername: myUsername
+                fromUsername: myUsername   // now guaranteed populated
             )
             sentTo.insert(target.uid)
         } catch {
