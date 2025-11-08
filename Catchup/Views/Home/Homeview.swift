@@ -79,10 +79,11 @@ struct HomeView: View {
             }
 
             // Floating tab
-            .overlay(alignment: .bottom) {
-                FloatingTabBar().padding(.bottom, 16)
+            .safeAreaInset(edge: .bottom) {
+                FloatingTabBar()
+                    .padding(.bottom, 16) // optional visual breathing room
             }
-
+            
             // Loading overlay for the GPT question call
             .overlay {
                 if flow.isLoading {
