@@ -15,7 +15,17 @@ struct CategoryGrid: View {
               title: "Memories",
               subtitle: "Talk about your favorite times!",
               color: Color(asset: "CU.Indigo", fallback: .indigo),
-              icon: "sparkles")
+              icon: "sparkles"),
+        .init(category: .relationships,
+              title: "Relationships",
+              subtitle: "How are your loved ones?",
+              color: Color(asset: "CU.Pink", fallback: .indigo),
+              icon: "person.2.fill"),
+        .init(category: .wouldYouRather,
+              title: "Would You Rather",
+              subtitle: "Use your imaginatioN!",
+              color: Color(asset: "CU.Green", fallback: .indigo),
+              icon: "die.face.5.fill"),
     ]
 
     private let columns = [GridItem(.flexible(), spacing: 16),

@@ -20,6 +20,7 @@ struct MockPromptService: PromptServiceType {
         case .relationships:  return "Who has quietly influenced you the most, and how?"
         case .goals:          return "Which goal this month scares you a little (in a good way), and why?"
         case .gratitude:      return "What small kindness from someone recently made your day better?"
+        case .wouldYouRather: return "Would you rather be able to fly or time travel?"
         }
     }
 }
