@@ -7,6 +7,7 @@
 
 // View/Home/HomeView.swift
 import SwiftUI
+import FirebaseAuth
 
 struct HomeView: View {
     // Existing feed controller
@@ -19,6 +20,9 @@ struct HomeView: View {
     // Sheets
     @State private var showNotifications = false
     @State private var showAddFriend = false
+
+    // Unread notifications
+    @State private var hasUnreadNotifications = false
 
     var body: some View {
         NavigationStack {
@@ -63,14 +67,27 @@ struct HomeView: View {
             // Toolbar
             .toolbar {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { showNotifications = true } label: { Image(systemName: "bell") }
-                    Button { showAddFriend = true } label: { Image(systemName: "person.badge.plus") }
+                    Button { showNotifications = true } label: {
+                        ZStack(alignment: .topTrailing) {
+                            Image(systemName: "bell")
+                            if hasUnreadNotifications {
+                                Circle()
+                                    .fill(Color.red)
+                                    .frame(width: 8, height: 8)
+                                    .offset(x: 6, y: -4)
+                            }
+                        }
+                    }
+                    Button { showAddFriend = true } label: {
+                        Image(systemName: "person.badge.plus")
+                    }
                 }
             }
 
             // Sheets
             .sheet(isPresented: $showNotifications) {
                 NotificationsView()
+                    .onAppear { hasUnreadNotifications = false }  // clear the badge when viewing
                     .presentationDetents([.medium, .large])
             }
             .sheet(isPresented: $showAddFriend) {
@@ -81,9 +98,9 @@ struct HomeView: View {
             // Floating tab
             .safeAreaInset(edge: .bottom) {
                 FloatingTabBar()
-                    .padding(.bottom, 16) // optional visual breathing room
+                    .padding(.bottom, 16)
             }
-            
+
             // Loading overlay for the GPT question call
             .overlay {
                 if flow.isLoading {
@@ -96,6 +113,20 @@ struct HomeView: View {
                 Button("OK") { flow.error = nil }
             } message: {
                 Text(flow.error ?? "")
+            }
+
+            // Start the unread stream
+            .task {
+                guard let uid = Auth.auth().currentUser?.uid else { return }
+                let repo = NotificationsRepository()
+                do {
+                    for try await list in repo.unreadFriendRequests(for: uid) {
+                        hasUnreadNotifications = !list.isEmpty
+                    }
+                } catch {
+                    // Optional: surface to UI if you want
+                    print("unread notifications stream error: \(error.localizedDescription)")
+                }
             }
         }
     }

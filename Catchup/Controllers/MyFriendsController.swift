@@ -33,6 +33,18 @@ final class MyFriendsController: ObservableObject {
         let edges = (try? await friendsRepo.friendsOnce(for: uid)) ?? []
         await loadProfiles(for: edges)
     }
+    
+    
+    func remove(friend: FriendRowVM) async {
+        guard let me = Auth.auth().currentUser?.uid else { return }
+        do {
+            try await friendsRepo.removeFriendship(between: me, and: friend.uid)
+            // Optimistic UI update
+            friends.removeAll { $0.uid == friend.uid }
+        } catch {
+            print("remove friend error:", error.localizedDescription)
+        }
+    }
 
     // MARK: - Helpers
 
