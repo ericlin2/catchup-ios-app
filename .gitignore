@@ -1,0 +1,16 @@
+# Xcode user data
+*.xcuserstate
+xcuserdata/
+
+# Derived data and build products
+build/
+DerivedData/
+
+# SwiftPM and CocoaPods
+.swiftpm/
+Pods/
+Podfile.lock
+
+# Other generated files
+*.xcworkspace/xcuserdata/
+
