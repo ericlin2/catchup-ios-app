@@ -43,9 +43,11 @@ final class QuestionFlowController: ObservableObject {
         isLoading = true; defer { isLoading = false }
         do {
             let me = try await usersRepo.get(uid: uid)
+            let categoryRaw = selectedCategory?.rawValue   // NEW
 
             let answerId = try await answersRepo.createAnswer(
                 promptText: questionText,
+                category: categoryRaw,                     // NEW
                 author: me,
                 text: answerDraft,
                 recipients: Array(selectedRecipientUids)
@@ -54,12 +56,12 @@ final class QuestionFlowController: ObservableObject {
             for rid in selectedRecipientUids {
                 try await notifsRepo.notifyAnswerShared(from: me, to: rid, answerId: answerId)
             }
-
             answerDraft = ""
             selectedRecipientUids.removeAll()
         } catch {
             self.error = error.localizedDescription
         }
     }
+
 
 }

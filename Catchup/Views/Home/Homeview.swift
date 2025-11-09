@@ -1,11 +1,10 @@
 //
-//  Homeview.swift
+//  HomeView.swift
 //  Catchup
 //
 //  Created by Nick Jitjang on 10/29/25.
 //
 
-// View/Home/HomeView.swift
 import SwiftUI
 
 struct HomeView: View {
@@ -20,6 +19,8 @@ struct HomeView: View {
     @State private var showNotifications = false
     @State private var showAddFriend = false
 
+    @State private var showReceived = false
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -30,8 +31,10 @@ struct HomeView: View {
                         .font(.title3.weight(.semibold))
                         .padding(.horizontal, 20)
 
-                    HeroPager(answers: controller.heroAnswers)
-                        .padding(.horizontal, 20)
+                    HeroPager(answers: controller.heroAnswers, onOpenInbox: {
+                        showReceived = true
+                    })
+                    .padding(.horizontal, 20)
 
                     // MARK: Send Questions to Friends
                     Text("Send Questions to Friends!")
@@ -55,7 +58,7 @@ struct HomeView: View {
             .navigationTitle("Catch Up")
             .navigationBarTitleDisplayMode(.inline)
 
-            // Compose destination
+            // Destinations (keep exactly one for each binding)
             .navigationDestination(isPresented: $goCompose) {
                 QuestionComposeView(flow: flow)
             }
@@ -80,10 +83,14 @@ struct HomeView: View {
 
             // Floating tab
             .safeAreaInset(edge: .bottom) {
-                FloatingTabBar()
-                    .padding(.bottom, 16) // optional visual breathing room
+                FloatingTabBar(onInboxTap: { showReceived = true })
+                    .padding(.bottom, 16)
             }
             
+            .navigationDestination(isPresented: $showReceived) {
+                ReceivedAnswersView()
+            }
+
             // Loading overlay for the GPT question call
             .overlay {
                 if flow.isLoading {

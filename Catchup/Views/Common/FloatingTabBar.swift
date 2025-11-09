@@ -9,12 +9,19 @@ import SwiftUI
 
 struct FloatingTabBar: View {
     @EnvironmentObject var router: TabRouter
+    let onInboxTap: (() -> Void)?
+
+    init(onInboxTap: (() -> Void)? = nil) {
+        self.onInboxTap = onInboxTap
+    }
+
     var body: some View {
         HStack(spacing: 28) {
-            TabIcon(systemName: "greetingcard", tab: .home)
-            TabIcon(systemName: "star", tab: .prompt)
-            TabIcon(systemName: "text.bubble.fill", tab: .inbox)
-            TabIcon(systemName: "person.fill", tab: .profile)
+            TabIcon(systemName: "greetingcard", tab: .home, onInboxTap: nil)
+            TabIcon(systemName: "star", tab: .prompt, onInboxTap: nil)
+            // Inbox routes via closure to push ReceivedAnswersView
+            TabIcon(systemName: "text.bubble.fill", tab: .inbox, onInboxTap: onInboxTap)
+            TabIcon(systemName: "person.fill", tab: .profile, onInboxTap: nil)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
@@ -30,11 +37,17 @@ private struct TabIcon: View {
     @EnvironmentObject var router: TabRouter
     let systemName: String
     let tab: AppTab
+    let onInboxTap: (() -> Void)?   // only used for .inbox
 
     var body: some View {
         Button {
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
-                router.selected = tab
+            if tab == .inbox, let onInboxTap {
+                // Push ReceivedAnswersView via the HomeView’s NavigationStack
+                onInboxTap()
+            } else {
+                withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+                    router.selected = tab
+                }
             }
         } label: {
             Image(systemName: systemName)
