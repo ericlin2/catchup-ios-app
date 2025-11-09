@@ -7,7 +7,7 @@
 
 import FirebaseFirestore
 
-final class FriendsRepository {
+final class FriendsRepository: FriendsRepositoryType {
     private let db = Firestore.firestore()
 
     // Stable composite id to avoid duplicates
@@ -137,3 +137,4 @@ final class FriendsRepository {
         }
     }
 }
+

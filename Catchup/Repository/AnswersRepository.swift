@@ -20,7 +20,7 @@ struct AnswerDoc: Identifiable {
     let createdAt: Date
 }
 
-final class AnswersRepository {
+final class AnswersRepository: AnswersRepositoryType {
     private let db = Firestore.firestore()
 
     /// Create a text-only answer and return its id.
@@ -76,3 +76,4 @@ final class AnswersRepository {
         }
     }
 }
+

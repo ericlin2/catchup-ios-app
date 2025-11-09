@@ -11,14 +11,30 @@
 		B5E154BD2EB2974800BABDDA /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = B5E154BC2EB2974800BABDDA /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		B7A73D302EC13BD30068DAF4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B5E154A32EB2961800BABDDA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B5E154AA2EB2961800BABDDA;
+			remoteInfo = Catchup;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		B5E154AB2EB2961800BABDDA /* Catchup.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Catchup.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7A73D2C2EC13BD30068DAF4 /* CatchupTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CatchupTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B5E154AD2EB2961800BABDDA /* Catchup */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Catchup;
+			sourceTree = "<group>";
+		};
+		B7A73D2D2EC13BD30068DAF4 /* CatchupTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CatchupTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -33,6 +49,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B7A73D292EC13BD30068DAF4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -40,6 +63,7 @@
 			isa = PBXGroup;
 			children = (
 				B5E154AD2EB2961800BABDDA /* Catchup */,
+				B7A73D2D2EC13BD30068DAF4 /* CatchupTests */,
 				B5E154AC2EB2961800BABDDA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -48,6 +72,7 @@
 			isa = PBXGroup;
 			children = (
 				B5E154AB2EB2961800BABDDA /* Catchup.app */,
+				B7A73D2C2EC13BD30068DAF4 /* CatchupTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -79,6 +104,29 @@
 			productReference = B5E154AB2EB2961800BABDDA /* Catchup.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B7A73D2B2EC13BD30068DAF4 /* CatchupTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B7A73D322EC13BD30068DAF4 /* Build configuration list for PBXNativeTarget "CatchupTests" */;
+			buildPhases = (
+				B7A73D282EC13BD30068DAF4 /* Sources */,
+				B7A73D292EC13BD30068DAF4 /* Frameworks */,
+				B7A73D2A2EC13BD30068DAF4 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B7A73D312EC13BD30068DAF4 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B7A73D2D2EC13BD30068DAF4 /* CatchupTests */,
+			);
+			name = CatchupTests;
+			packageProductDependencies = (
+			);
+			productName = CatchupTests;
+			productReference = B7A73D2C2EC13BD30068DAF4 /* CatchupTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -86,11 +134,15 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2600;
+				LastSwiftUpdateCheck = 2610;
 				LastUpgradeCheck = 2610;
 				TargetAttributes = {
 					B5E154AA2EB2961800BABDDA = {
 						CreatedOnToolsVersion = 26.0.1;
+					};
+					B7A73D2B2EC13BD30068DAF4 = {
+						CreatedOnToolsVersion = 26.1;
+						TestTargetID = B5E154AA2EB2961800BABDDA;
 					};
 				};
 			};
@@ -112,12 +164,20 @@
 			projectRoot = "";
 			targets = (
 				B5E154AA2EB2961800BABDDA /* Catchup */,
+				B7A73D2B2EC13BD30068DAF4 /* CatchupTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		B5E154A92EB2961800BABDDA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B7A73D2A2EC13BD30068DAF4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -134,7 +194,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B7A73D282EC13BD30068DAF4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B7A73D312EC13BD30068DAF4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B5E154AA2EB2961800BABDDA /* Catchup */;
+			targetProxy = B7A73D302EC13BD30068DAF4 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		B5E154B42EB2961A00BABDDA /* Debug */ = {
@@ -320,6 +395,48 @@
 			};
 			name = Release;
 		};
+		B7A73D332EC13BD30068DAF4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "cmu-is.CatchupTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Catchup.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Catchup";
+			};
+			name = Debug;
+		};
+		B7A73D342EC13BD30068DAF4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "cmu-is.CatchupTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Catchup.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Catchup";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -337,6 +454,15 @@
 			buildConfigurations = (
 				B5E154B72EB2961A00BABDDA /* Debug */,
 				B5E154B82EB2961A00BABDDA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B7A73D322EC13BD30068DAF4 /* Build configuration list for PBXNativeTarget "CatchupTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B7A73D332EC13BD30068DAF4 /* Debug */,
+				B7A73D342EC13BD30068DAF4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

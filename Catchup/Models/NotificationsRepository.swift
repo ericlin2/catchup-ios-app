@@ -17,7 +17,7 @@ struct AppNotificationLite: Identifiable {
     let createdAt: Date
 }
 
-final class NotificationsRepository {
+final class NotificationsRepository: NotificationsRepositoryType {
     private let db = Firestore.firestore()
 
     /// Create a friendRequest notification for the recipient
@@ -71,3 +71,4 @@ final class NotificationsRepository {
         try await db.collection("notifications").document(id).updateData(["read": true])
     }
 }
+

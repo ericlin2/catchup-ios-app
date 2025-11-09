@@ -66,6 +66,9 @@ struct HomeView: View {
             .navigationDestination(isPresented: $goCompose) {
                 QuestionComposeView(flow: flow)
             }
+            .navigationDestination(isPresented: $showReceived) {
+                ReceivedAnswersView()
+            }
 
             // Toolbar
             .toolbar {
@@ -90,11 +93,11 @@ struct HomeView: View {
             // Sheets
             .sheet(isPresented: $showNotifications) {
                 NotificationsView()
-                    .onAppear { hasUnreadNotifications = false }  // clear the badge when viewing
+                    .onAppear { hasUnreadNotifications = false }
                     .presentationDetents([.medium, .large])
                     .background(
-                        .ultraThinMaterial // keeps iOS blur
-                            .opacity(0.95) // increase opacity → more opaque
+                        .ultraThinMaterial
+                            .opacity(0.95)
                     )
             }
             .sheet(isPresented: $showAddFriend) {
@@ -131,7 +134,6 @@ struct HomeView: View {
                         hasUnreadNotifications = !list.isEmpty
                     }
                 } catch {
-                    // Optional: surface to UI if you want
                     print("unread notifications stream error: \(error.localizedDescription)")
                 }
             }
