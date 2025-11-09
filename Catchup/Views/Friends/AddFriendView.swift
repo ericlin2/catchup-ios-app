@@ -39,7 +39,7 @@ struct AddFriendView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "person.crop.circle.fill")
                                 .resizable().frame(width: 40, height: 40)
-                                .foregroundStyle(.purple.opacity(0.85))
+                                .foregroundStyle(.indigo)
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(user.displayName).font(.headline)
@@ -60,7 +60,7 @@ struct AddFriendView: View {
                                     else { Text("Add").font(.subheadline.weight(.semibold)) }
                                 }
                                 .padding(.horizontal, 16).padding(.vertical, 8)
-                                .background(Capsule().fill(Color.purple))
+                                .background(Capsule().fill(Color.indigo))
                                 .foregroundStyle(.white)
                                 .buttonStyle(.plain)
                             }

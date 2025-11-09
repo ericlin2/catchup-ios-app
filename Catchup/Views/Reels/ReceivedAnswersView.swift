@@ -7,7 +7,7 @@
 // View/Reels/ReceivedAnswersView.swift
 import SwiftUI
 
-// Simple vertical pager (full-screen snap per item)
+// Simple vertical pager with page snap (TikTok/IG Reels style)
 struct VerticalPager<Content: View>: View {
     @Binding var index: Int
     let count: Int
@@ -25,7 +25,8 @@ struct VerticalPager<Content: View>: View {
                         }
                     }
                 }
-                .onChange(of: index) { old, new in
+                .scrollDisabled(true) // <-- key: disable native scrolling
+                .onChange(of: index) { _, new in
                     withAnimation(.easeInOut(duration: 0.22)) {
                         proxy.scrollTo(new, anchor: .top)
                     }
@@ -33,24 +34,24 @@ struct VerticalPager<Content: View>: View {
                 .onAppear {
                     proxy.scrollTo(index, anchor: .top)
                 }
-                // Snap logic: detect end of drag and snap to nearest page
+                // Snap logic based on predicted end translation (accounts for velocity)
                 .gesture(
-                    DragGesture()
+                    DragGesture(minimumDistance: 10, coordinateSpace: .local)
                         .onEnded { value in
                             let h = geo.size.height
-                            let delta = value.translation.height
-                            let threshold: CGFloat = h * 0.18
+                            let delta = value.predictedEndTranslation.height // momentum aware
+                            let threshold = h * 0.15
+
                             var next = index
                             if delta < -threshold { next = min(index + 1, count - 1) }
                             if delta >  threshold { next = max(index - 1, 0) }
-                            if next != index {
-                                withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
-                                    index = next
-                                }
-                            } else {
-                                withAnimation(.easeInOut(duration: 0.2)) {
-                                    proxy.scrollTo(index, anchor: .top)
-                                }
+
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+                                index = next
+                            }
+                            // ensure it lands exactly on the page
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                proxy.scrollTo(index, anchor: .top)
                             }
                         }
                 )
@@ -59,6 +60,7 @@ struct VerticalPager<Content: View>: View {
         .ignoresSafeArea(edges: .bottom)
     }
 }
+
 
 struct AnswerReelCard: View {
     let vm: AnswerReelVM
@@ -72,7 +74,7 @@ struct AnswerReelCard: View {
             ]), startPoint: .top, endPoint: .bottom)
 
             VStack(alignment: .leading, spacing: 16) {
-                // Header (sender + category)
+                // Header (sender + category + date)
                 HStack(alignment: .center, spacing: 12) {
                     // avatar (optional)
                     ZStack {
@@ -82,19 +84,28 @@ struct AnswerReelCard: View {
                     }
                     .frame(width: 36, height: 36)
 
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(vm.answer.name.isEmpty ? "Friend" : vm.answer.name)
                             .font(.headline.weight(.semibold))
                             .foregroundStyle(.white)
-                        if let c = vm.answer.category, !c.isEmpty {
-                            Text(c)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.white.opacity(0.85))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Capsule().fill(.white.opacity(0.18)))
+
+                        // category + date stacked
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let c = vm.answer.category, !c.isEmpty {
+                                Text(c)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.9))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(Capsule().fill(.white.opacity(0.18)))
+                            }
+
+                            Text(vm.answer.createdAt.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.75))
                         }
                     }
+
                     Spacer()
 
                     // Placeholder share button (wire later)
@@ -136,11 +147,6 @@ struct AnswerReelCard: View {
                 }
 
                 Spacer()
-
-                // Timestamp
-                Text(vm.answer.createdAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.75))
             }
             .padding(.horizontal, 16)
             .padding(.top, 18)
@@ -149,7 +155,9 @@ struct AnswerReelCard: View {
     }
 }
 
+
 struct ReceivedAnswersView: View {
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var vm = ReceivedAnswersController()
 
     var body: some View {
@@ -158,7 +166,8 @@ struct ReceivedAnswersView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "text.bubble.fill").font(.largeTitle).foregroundStyle(.secondary)
                     Text("No shared answers yet").foregroundStyle(.secondary)
-                }.background(Color.white)
+                }
+                .background(Color.white)
             } else {
                 VerticalPager(index: $vm.currentIndex, count: vm.items.count) { i in
                     AnswerReelCard(vm: vm.items[i])
@@ -169,6 +178,17 @@ struct ReceivedAnswersView: View {
         .onAppear { vm.start() }
         .onDisappear { vm.stop() }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .navigationBar) // full-screen feel
+//        .toolbar {
+//            ToolbarItem(placement: .topBarLeading) {
+//                Button {
+//                    dismiss()
+//                } label: {
+//                    HStack(spacing: 6) {
+//                        Image(systemName: "chevron.left")
+//                        Text("Back")
+//                    }
+//                }
+//            }
+//        }
     }
 }
