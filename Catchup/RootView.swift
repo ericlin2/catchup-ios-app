@@ -21,7 +21,7 @@ struct RootView: View {
                         switch router.selected {
                         case .home:    HomeView()
                         case .prompt:  HomeView()        // placeholder
-                        case .inbox:   HomeView()        // placeholder
+                        case .inbox:   ReceivedAnswersView()       // placeholder
                         case .profile: ProfileView()
                         }
                     }
