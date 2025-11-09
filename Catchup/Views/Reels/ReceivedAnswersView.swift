@@ -5,9 +5,11 @@
 //  Created by Eric Lin on 11/8/25.
 //
 // View/Reels/ReceivedAnswersView.swift
-import SwiftUI
 
-// Simple vertical pager with page snap (TikTok/IG Reels style)
+import SwiftUI
+import UIKit
+
+// MARK: - Simple vertical pager with page snap (TikTok/IG Reels style)
 struct VerticalPager<Content: View>: View {
     @Binding var index: Int
     let count: Int
@@ -61,9 +63,71 @@ struct VerticalPager<Content: View>: View {
     }
 }
 
+// MARK: - Share helpers
+
+/// Identifiable wrapper so `.sheet(item:)` only presents when an actual image exists.
+private struct ShareItem: Identifiable {
+    let id = UUID()
+    let image: UIImage
+}
+
+/// UIActivityViewController wrapper with completion callback
+private struct ShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+    var onComplete: (() -> Void)? = nil
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        let vc = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+        vc.completionWithItemsHandler = { _, _, _, _ in
+            onComplete?()
+        }
+        return vc
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+// MARK: - Snapshot helper using ImageRenderer (iOS 16+) with a fallback for earlier versions.
+extension View {
+    @MainActor
+    func snapshotImageAsync(size: CGSize, scale: CGFloat = UIScreen.main.scale, forceDark: Bool = true) async -> UIImage? {
+        // Give SwiftUI a tick to apply environment and proposed size
+        await Task.yield()
+
+        if #available(iOS 16.0, *) {
+            let renderer = ImageRenderer(content: self.environment(\.colorScheme, forceDark ? .dark : .light))
+            renderer.proposedSize = .init(size)
+            renderer.scale = scale
+
+            // Defer to next runloop to ensure layout at proposed size
+            await Task.yield()
+            return renderer.uiImage
+        } else {
+            let host = UIHostingController(rootView: self.environment(\.colorScheme, forceDark ? .dark : .light))
+            host.view.bounds = CGRect(origin: .zero, size: size)
+            host.view.backgroundColor = .clear
+
+            // Force layout
+            host.view.setNeedsLayout()
+            host.view.layoutIfNeeded()
+
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = scale
+            let renderer = UIGraphicsImageRenderer(size: size, format: format)
+            return renderer.image { _ in
+                host.view.drawHierarchy(in: host.view.bounds, afterScreenUpdates: true)
+            }
+        }
+    }
+}
+
+// MARK: - Reel Card
 
 struct AnswerReelCard: View {
     let vm: AnswerReelVM
+
+    // UPDATED: Drive sheet by data (Identifiable share item), not a boolean.
+    @State private var shareItem: ShareItem?
 
     var body: some View {
         ZStack {
@@ -108,15 +172,16 @@ struct AnswerReelCard: View {
 
                     Spacer()
 
-                    // Placeholder share button (wire later)
+                    // Share button
                     Button {
-                        // TODO: share later
+                        captureAndShare()
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                             .foregroundStyle(.white)
                             .padding(10)
                             .background(Circle().fill(.white.opacity(0.15)))
                     }
+                    .accessibilityLabel("Share")
                 }
 
                 // Question
@@ -152,9 +217,103 @@ struct AnswerReelCard: View {
             .padding(.top, 18)
             .padding(.bottom, 26)
         }
+        // UPDATED: Present when `shareItem` becomes non-nil (image is ready).
+        .sheet(item: $shareItem) { item in
+            ShareSheet(activityItems: [item.image]) {
+                // Reset so subsequent shares present cleanly
+                shareItem = nil
+            }
+        }
+    }
+
+    // UPDATED: Only set shareItem *after* we have a real image.
+    private func captureAndShare() {
+        Task { @MainActor in
+            let screen = UIScreen.main.bounds.size
+            let card = AnswerShareCard(vm: vm)
+            if let image = await card.snapshotImageAsync(size: screen, forceDark: true) {
+                shareItem = ShareItem(image: image)
+            }
+        }
     }
 }
 
+// A share-optimized version of the card content without buttons or animations.
+private struct AnswerShareCard: View {
+    let vm: AnswerReelVM
+
+    var body: some View {
+        ZStack {
+            LinearGradient(gradient: Gradient(colors: [
+                Color.black.opacity(0.75),
+                Color.black.opacity(0.95)
+            ]), startPoint: .top, endPoint: .bottom)
+
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .center, spacing: 12) {
+                    ZStack {
+                        Circle().fill(.white.opacity(0.18))
+                        Image(systemName: "person.fill")
+                            .foregroundStyle(.white.opacity(0.95))
+                    }
+                    .frame(width: 36, height: 36)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(vm.answer.name.isEmpty ? "Friend" : vm.answer.name)
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.white)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let c = vm.answer.category, !c.isEmpty {
+                                Text(c)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.9))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(Capsule().fill(.white.opacity(0.18)))
+                            }
+
+                            Text(vm.answer.createdAt.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.75))
+                        }
+                    }
+
+                    Spacer()
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Question")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text(vm.answer.promptText)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.08)))
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Answer")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text(vm.answer.text)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.06)))
+                }
+
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 18)
+            .padding(.bottom, 26)
+        }
+    }
+}
+
+// MARK: - ReceivedAnswersView root
 
 struct ReceivedAnswersView: View {
     @Environment(\.dismiss) private var dismiss
@@ -178,17 +337,5 @@ struct ReceivedAnswersView: View {
         .onAppear { vm.start() }
         .onDisappear { vm.stop() }
         .navigationBarTitleDisplayMode(.inline)
-//        .toolbar {
-//            ToolbarItem(placement: .topBarLeading) {
-//                Button {
-//                    dismiss()
-//                } label: {
-//                    HStack(spacing: 6) {
-//                        Image(systemName: "chevron.left")
-//                        Text("Back")
-//                    }
-//                }
-//            }
-//        }
     }
 }
