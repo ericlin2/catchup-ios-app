@@ -89,6 +89,10 @@ struct HomeView: View {
                 NotificationsView()
                     .onAppear { hasUnreadNotifications = false }  // clear the badge when viewing
                     .presentationDetents([.medium, .large])
+                    .background(
+                        .ultraThinMaterial // keeps iOS blur
+                            .opacity(0.95) // increase opacity → more opaque
+                    )
             }
             .sheet(isPresented: $showAddFriend) {
                 AddFriendView()
