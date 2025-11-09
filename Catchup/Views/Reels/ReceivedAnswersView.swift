@@ -326,6 +326,7 @@ struct ReceivedAnswersView: View {
                     Image(systemName: "text.bubble.fill").font(.largeTitle).foregroundStyle(.secondary)
                     Text("No shared answers yet").foregroundStyle(.secondary)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity) // fill viewport
                 .background(Color.white)
             } else {
                 VerticalPager(index: $vm.currentIndex, count: vm.items.count) { i in
@@ -333,6 +334,7 @@ struct ReceivedAnswersView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity) // ensure full-screen height
         .background(Color.black.ignoresSafeArea())
         .onAppear { vm.start() }
         .onDisappear { vm.stop() }

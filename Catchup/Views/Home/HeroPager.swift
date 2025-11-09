@@ -14,30 +14,23 @@ struct HeroPager: View {
 
     var body: some View {
         ZStack {
-            VStack(spacing: 12) {
-                TabView(selection: $index) {
-                    ForEach(Array(answers.enumerated()), id: \.offset) { i, vm in
-                        HeroAnswerCard(vm: vm).tag(i)
+            if answers.isEmpty {
+                HeroPlaceholderCard()
+            } else {
+                VStack(spacing: 12) {
+                    TabView(selection: $index) {
+                        ForEach(Array(answers.enumerated()), id: \.offset) { i, vm in
+                            HeroAnswerCard(vm: vm).tag(i)
+                        }
                     }
-                }
-                .frame(height: 220)
-                .tabViewStyle(.page(indexDisplayMode: .never))
-
-                // dots
-                HStack(spacing: 8) {
-                    ForEach(answers.indices, id: \.self) { i in
-                        Circle()
-                            .fill(i == index ? Color.accentColor : Color.accentColor.opacity(0.25))
-                            .frame(width: i == index ? 10 : 7, height: i == index ? 10 : 7)
-                            .animation(.easeInOut(duration: 0.2), value: index)
-                    }
+                    .frame(height: 220)
+                    .tabViewStyle(.page(indexDisplayMode: .never))
                 }
             }
         }
         // Make the whole hero area tappable to open the reels inbox
         .contentShape(Rectangle())
         .onTapGesture { onOpenInbox?() }
-
     }
 }
 
@@ -97,3 +90,49 @@ struct HeroAnswerCard: View {
     }
 }
 
+private struct HeroPlaceholderCard: View {
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Color("CU.Orange"))
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("No answers yet")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.black.opacity(0.9))
+
+                Text("When friends share answers, they’ll appear here.")
+                    .font(.subheadline)
+                    .foregroundStyle(.black.opacity(0.75))
+            }
+            .padding(20)
+
+            HStack(spacing: 12) {
+                Image(systemName: "tray.and.arrow.down.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 34, height: 34)
+                    .foregroundStyle(.white)
+                    .padding(6)
+                    .background(Circle().fill(.white.opacity(0.25)))
+
+                Text("Tap to view inbox")
+                    .font(.headline.weight(.semibold))
+                    .foregroundStyle(.white)
+
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(Color("CU.Brown"))
+                    .frame(height: 64)
+                    .offset(y: 0),
+                alignment: .bottom
+            )
+        }
+        .frame(maxWidth: .infinity, minHeight: 220, maxHeight: 220)
+        .shadow(color: .black.opacity(0.08), radius: 10, y: 6)
+    }
+}
