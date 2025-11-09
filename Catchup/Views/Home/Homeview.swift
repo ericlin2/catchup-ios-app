@@ -1,11 +1,10 @@
 //
-//  Homeview.swift
+//  HomeView.swift
 //  Catchup
 //
 //  Created by Nick Jitjang on 10/29/25.
 //
 
-// View/Home/HomeView.swift
 import SwiftUI
 import FirebaseAuth
 
@@ -21,6 +20,8 @@ struct HomeView: View {
     @State private var showNotifications = false
     @State private var showAddFriend = false
 
+    @State private var showReceived = false
+
     // Unread notifications
     @State private var hasUnreadNotifications = false
 
@@ -34,8 +35,10 @@ struct HomeView: View {
                         .font(.title3.weight(.semibold))
                         .padding(.horizontal, 20)
 
-                    HeroPager(answers: controller.heroAnswers)
-                        .padding(.horizontal, 20)
+                    HeroPager(answers: controller.heroAnswers, onOpenInbox: {
+                        showReceived = true
+                    })
+                    .padding(.horizontal, 20)
 
                     // MARK: Send Questions to Friends
                     Text("Send Questions to Friends!")
@@ -59,7 +62,7 @@ struct HomeView: View {
             .navigationTitle("Catch Up")
             .navigationBarTitleDisplayMode(.inline)
 
-            // Compose destination
+            // Destinations (keep exactly one for each binding)
             .navigationDestination(isPresented: $goCompose) {
                 QuestionComposeView(flow: flow)
             }

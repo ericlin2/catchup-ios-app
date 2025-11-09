@@ -9,12 +9,24 @@
 import Foundation
 import FirebaseFirestore
 
+struct AnswerDoc: Identifiable {
+    let id: String
+    let promptText: String
+    let category: String?          // NEW
+    let authorUid: String
+    let name: String
+    let photoURL: String?
+    let text: String
+    let createdAt: Date
+}
+
 final class AnswersRepository {
     private let db = Firestore.firestore()
 
-    /// Creates a plain text answer and returns its document ID.
+    /// Create a text-only answer and return its id.
     func createAnswer(
         promptText: String,
+        category: String?,          // NEW
         author: User,
         text: String,
         recipients: [String]
@@ -22,6 +34,7 @@ final class AnswersRepository {
         let doc = db.collection("answers").document()
         let data: [String: Any] = [
             "promptText": promptText,
+            "category": category as Any,                     // NEW
             "authorUid": author.uid,
             "name": author.displayName,
             "photoURL": author.photoURL as Any,
@@ -32,5 +45,34 @@ final class AnswersRepository {
         try await doc.setData(data)
         return doc.documentID
     }
-}
 
+    /// Stream of received answers for a user, newest first.
+    func receivedAnswersStream(for uid: String) -> AsyncThrowingStream<[AnswerDoc], Error> {
+        AsyncThrowingStream { continuation in
+            // Note: This query may require a Firestore composite index:
+            // answers where recipients array-contains + order by createdAt desc
+            let qs = db.collection("answers")
+                .whereField("recipients", arrayContains: uid)
+                .order(by: "createdAt", descending: true)
+
+            let listener = qs.addSnapshotListener { snap, err in
+                if let err { continuation.yield(with: .failure(err)); return }
+                let items: [AnswerDoc] = (snap?.documents ?? []).compactMap { d in
+                    let v = d.data()
+                    return AnswerDoc(
+                        id: d.documentID,
+                        promptText: v["promptText"] as? String ?? "",
+                        category: v["category"] as? String,       // NEW
+                        authorUid: v["authorUid"] as? String ?? "",
+                        name: v["name"] as? String ?? "",
+                        photoURL: v["photoURL"] as? String,
+                        text: v["text"] as? String ?? "",
+                        createdAt: (v["createdAt"] as? Timestamp)?.dateValue() ?? Date()
+                    )
+                }
+                continuation.yield(items)
+            }
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+}

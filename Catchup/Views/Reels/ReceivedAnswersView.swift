@@ -1,0 +1,194 @@
+//
+//  ReceivedAnswersView.swift
+//  Catchup
+//
+//  Created by Eric Lin on 11/8/25.
+//
+// View/Reels/ReceivedAnswersView.swift
+import SwiftUI
+
+// Simple vertical pager with page snap (TikTok/IG Reels style)
+struct VerticalPager<Content: View>: View {
+    @Binding var index: Int
+    let count: Int
+    let content: (Int) -> Content
+
+    var body: some View {
+        GeometryReader { geo in
+            ScrollViewReader { proxy in
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: 0) {
+                        ForEach(0..<count, id: \.self) { i in
+                            content(i)
+                                .frame(width: geo.size.width, height: geo.size.height)
+                                .id(i)
+                        }
+                    }
+                }
+                .scrollDisabled(true) // <-- key: disable native scrolling
+                .onChange(of: index) { _, new in
+                    withAnimation(.easeInOut(duration: 0.22)) {
+                        proxy.scrollTo(new, anchor: .top)
+                    }
+                }
+                .onAppear {
+                    proxy.scrollTo(index, anchor: .top)
+                }
+                // Snap logic based on predicted end translation (accounts for velocity)
+                .gesture(
+                    DragGesture(minimumDistance: 10, coordinateSpace: .local)
+                        .onEnded { value in
+                            let h = geo.size.height
+                            let delta = value.predictedEndTranslation.height // momentum aware
+                            let threshold = h * 0.15
+
+                            var next = index
+                            if delta < -threshold { next = min(index + 1, count - 1) }
+                            if delta >  threshold { next = max(index - 1, 0) }
+
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+                                index = next
+                            }
+                            // ensure it lands exactly on the page
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                proxy.scrollTo(index, anchor: .top)
+                            }
+                        }
+                )
+            }
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+}
+
+
+struct AnswerReelCard: View {
+    let vm: AnswerReelVM
+
+    var body: some View {
+        ZStack {
+            // background
+            LinearGradient(gradient: Gradient(colors: [
+                Color.black.opacity(0.75),
+                Color.black.opacity(0.95)
+            ]), startPoint: .top, endPoint: .bottom)
+
+            VStack(alignment: .leading, spacing: 16) {
+                // Header (sender + category + date)
+                HStack(alignment: .center, spacing: 12) {
+                    // avatar (optional)
+                    ZStack {
+                        Circle().fill(.white.opacity(0.18))
+                        Image(systemName: "person.fill")
+                            .foregroundStyle(.white.opacity(0.95))
+                    }
+                    .frame(width: 36, height: 36)
+
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(vm.answer.name.isEmpty ? "Friend" : vm.answer.name)
+                            .font(.headline.weight(.semibold))
+                            .foregroundStyle(.white)
+
+                        // category + date stacked
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let c = vm.answer.category, !c.isEmpty {
+                                Text(c)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white.opacity(0.9))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(Capsule().fill(.white.opacity(0.18)))
+                            }
+
+                            Text(vm.answer.createdAt.formatted(date: .abbreviated, time: .shortened))
+                                .font(.caption)
+                                .foregroundStyle(.white.opacity(0.75))
+                        }
+                    }
+
+                    Spacer()
+
+                    // Placeholder share button (wire later)
+                    Button {
+                        // TODO: share later
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .foregroundStyle(.white)
+                            .padding(10)
+                            .background(Circle().fill(.white.opacity(0.15)))
+                    }
+                }
+
+                // Question
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Question")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                    Text(vm.answer.promptText)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.08)))
+                }
+
+                // Answer
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Answer")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.9))
+                    ScrollView { // in case of long answers
+                        Text(vm.answer.text)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                    }
+                    .frame(maxHeight: 280)
+                    .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.06)))
+                }
+
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 18)
+            .padding(.bottom, 26)
+        }
+    }
+}
+
+
+struct ReceivedAnswersView: View {
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var vm = ReceivedAnswersController()
+
+    var body: some View {
+        ZStack {
+            if vm.items.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "text.bubble.fill").font(.largeTitle).foregroundStyle(.secondary)
+                    Text("No shared answers yet").foregroundStyle(.secondary)
+                }
+                .background(Color.white)
+            } else {
+                VerticalPager(index: $vm.currentIndex, count: vm.items.count) { i in
+                    AnswerReelCard(vm: vm.items[i])
+                }
+            }
+        }
+        .background(Color.black.ignoresSafeArea())
+        .onAppear { vm.start() }
+        .onDisappear { vm.stop() }
+        .navigationBarTitleDisplayMode(.inline)
+//        .toolbar {
+//            ToolbarItem(placement: .topBarLeading) {
+//                Button {
+//                    dismiss()
+//                } label: {
+//                    HStack(spacing: 6) {
+//                        Image(systemName: "chevron.left")
+//                        Text("Back")
+//                    }
+//                }
+//            }
+//        }
+    }
+}

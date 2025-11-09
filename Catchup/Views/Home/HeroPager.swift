@@ -9,27 +9,35 @@ import SwiftUI
 struct HeroPager: View {
     let answers: [AnswerCardVM]
     @State private var index: Int = 0
+    
+    var onOpenInbox: (() -> Void)? = nil
 
     var body: some View {
-        VStack(spacing: 12) {
-            TabView(selection: $index) {
-                ForEach(Array(answers.enumerated()), id: \.offset) { i, vm in
-                    HeroAnswerCard(vm: vm).tag(i)
+        ZStack {
+            VStack(spacing: 12) {
+                TabView(selection: $index) {
+                    ForEach(Array(answers.enumerated()), id: \.offset) { i, vm in
+                        HeroAnswerCard(vm: vm).tag(i)
+                    }
                 }
-            }
-            .frame(height: 220)
-            .tabViewStyle(.page(indexDisplayMode: .never))
+                .frame(height: 220)
+                .tabViewStyle(.page(indexDisplayMode: .never))
 
-            // dots
-            HStack(spacing: 8) {
-                ForEach(answers.indices, id: \.self) { i in
-                    Circle()
-                        .fill(i == index ? Color.accentColor : Color.accentColor.opacity(0.25))
-                        .frame(width: i == index ? 10 : 7, height: i == index ? 10 : 7)
-                        .animation(.easeInOut(duration: 0.2), value: index)
+                // dots
+                HStack(spacing: 8) {
+                    ForEach(answers.indices, id: \.self) { i in
+                        Circle()
+                            .fill(i == index ? Color.accentColor : Color.accentColor.opacity(0.25))
+                            .frame(width: i == index ? 10 : 7, height: i == index ? 10 : 7)
+                            .animation(.easeInOut(duration: 0.2), value: index)
+                    }
                 }
             }
         }
+        // Make the whole hero area tappable to open the reels inbox
+        .contentShape(Rectangle())
+        .onTapGesture { onOpenInbox?() }
+
     }
 }
 
