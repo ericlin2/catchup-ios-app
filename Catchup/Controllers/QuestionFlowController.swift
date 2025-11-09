@@ -3,6 +3,26 @@ import Foundation
 import FirebaseAuth
 import Combine
 
+// MARK: - Protocols for DI
+
+protocol AnswersRepositoryType {
+    func createAnswer(
+        promptText: String,
+        category: String?,
+        author: User,
+        text: String,
+        recipients: [String]
+    ) async throws -> String
+}
+
+protocol NotificationsRepositoryType {
+    func notifyAnswerShared(from author: User, to recipientUid: String, answerId: String) async throws
+}
+
+protocol FriendsRepositoryType {
+    func pairId(_ a: String, _ b: String) -> String
+}
+
 @MainActor
 final class QuestionFlowController: ObservableObject {
     // UI state
@@ -13,14 +33,32 @@ final class QuestionFlowController: ObservableObject {
     @Published var answerDraft: String = ""
     @Published var selectedRecipientUids: Set<String> = []
 
-    // Services / repos (lazy avoids main-actor init warning)
-    private lazy var promptService: PromptServiceType = MockPromptService()
-    private lazy var usersRepo = UsersRepository()
-    private lazy var answersRepo = AnswersRepository()
-    private lazy var notifsRepo = NotificationsRepository()
-    private lazy var friendsRepo = FriendsRepository()
+    // Services / repos
+    private let promptService: PromptServiceType
+    private let usersRepo: UsersRepositoryType
+    private let answersRepo: AnswersRepositoryType
+    private let notifsRepo: NotificationsRepositoryType
+    private let friendsRepo: FriendsRepositoryType
+    private let currentUserIdProvider: () -> String
 
-    private var uid: String { Auth.auth().currentUser?.uid ?? "" }
+    // Default initializer for app use
+    init(
+        promptService: PromptServiceType = MockPromptService(),
+        usersRepo: UsersRepositoryType = UsersRepository(),
+        answersRepo: AnswersRepositoryType = AnswersRepository(),
+        notifsRepo: NotificationsRepositoryType = NotificationsRepository(),
+        friendsRepo: FriendsRepositoryType = FriendsRepository(),
+        currentUserIdProvider: @escaping () -> String = { Auth.auth().currentUser?.uid ?? "" }
+    ) {
+        self.promptService = promptService
+        self.usersRepo = usersRepo
+        self.answersRepo = answersRepo
+        self.notifsRepo = notifsRepo
+        self.friendsRepo = friendsRepo
+        self.currentUserIdProvider = currentUserIdProvider
+    }
+
+    private var uid: String { currentUserIdProvider() }
 
     // Generate a question for the chosen category
     func loadQuestion(for category: QuestionCategory) async {
@@ -43,11 +81,11 @@ final class QuestionFlowController: ObservableObject {
         isLoading = true; defer { isLoading = false }
         do {
             let me = try await usersRepo.get(uid: uid)
-            let categoryRaw = selectedCategory?.rawValue   // NEW
+            let categoryRaw = selectedCategory?.rawValue
 
             let answerId = try await answersRepo.createAnswer(
                 promptText: questionText,
-                category: categoryRaw,                     // NEW
+                category: categoryRaw,
                 author: me,
                 text: answerDraft,
                 recipients: Array(selectedRecipientUids)
@@ -62,6 +100,5 @@ final class QuestionFlowController: ObservableObject {
             self.error = error.localizedDescription
         }
     }
-
-
 }
+
