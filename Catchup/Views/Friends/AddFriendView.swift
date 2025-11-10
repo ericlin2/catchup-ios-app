@@ -37,9 +37,7 @@ struct AddFriendView: View {
                 List {
                     ForEach(vm.results) { user in
                         HStack(spacing: 12) {
-                            Image(systemName: "person.crop.circle.fill")
-                                .resizable().frame(width: 40, height: 40)
-                                .foregroundStyle(.indigo)
+                            AvatarView(photoURL: user.photoURL, avatarKey: nil, size: 40)
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(user.displayName).font(.headline)

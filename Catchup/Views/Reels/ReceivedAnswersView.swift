@@ -141,12 +141,16 @@ struct AnswerReelCard: View {
                 // Header (sender + category + date)
                 HStack(alignment: .center, spacing: 12) {
                     // avatar (optional)
-                    ZStack {
-                        Circle().fill(.white.opacity(0.18))
-                        Image(systemName: "person.fill")
-                            .foregroundStyle(.white.opacity(0.95))
-                    }
-                    .frame(width: 36, height: 36)
+//                    ZStack {
+//                        Circle().fill(.white.opacity(0.18))
+//                        Image(systemName: "person.fill")
+//                            .foregroundStyle(.white.opacity(0.95))
+//                    }
+//                    .frame(width: 36, height: 36)
+                    
+                    // avatar (reuses the shared AvatarView)
+                    AvatarView(photoURL: vm.answer.photoURL, avatarKey: nil, size: 36)
+
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(vm.answer.name.isEmpty ? "Friend" : vm.answer.name)
