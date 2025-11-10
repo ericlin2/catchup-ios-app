@@ -12,12 +12,19 @@ struct ProfileView: View {
                     ProfileHeaderCard(
                         name: session.user?.displayName ?? "John Pork",
                         username: session.user?.username ?? "john_pork",
-                        joined: joinedString(from: session.user?.createdAt)
+                        joined: joinedString(from: session.user?.createdAt),
+                        photoURL: session.user?.photoURL,          // ← add
                     )
 
+
                     VStack(spacing: 14) {
-                        // Plain button row
-                        ProfileRowButton(title: "Account Settings") { /* TODO */ }
+                        // NavigationLink row for Account Settings
+                        NavigationLink {
+                            AccountSettingsView()
+                        } label: {
+                            ProfileRowVisual(title: "Account Settings")
+                        }
+                        .buttonStyle(.plain)
 
                         // NavigationLink uses a NON-button row
                         NavigationLink {
@@ -64,7 +71,11 @@ struct ProfileView: View {
 // MARK: - Components
 
 private struct ProfileHeaderCard: View {
-    let name: String; let username: String; let joined: String
+    let name: String
+    let username: String
+    let joined: String
+    var photoURL: String? = nil          // add
+    var avatarKey: String? = nil         // add
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -72,15 +83,7 @@ private struct ProfileHeaderCard: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 14) {
-                    ZStack {
-                        Circle().fill(.white.opacity(0.25))
-                        Image(systemName: "person.circle.fill")
-                            .resizable().scaledToFit()
-                            .foregroundStyle(.white)
-                            .padding(8)
-                    }
-                    .frame(width: 56, height: 56)
-
+                    AvatarView(photoURL: photoURL, avatarKey: avatarKey, size: 56)  // ← use it
                     VStack(alignment: .leading, spacing: 4) {
                         Text(name).font(.title3.weight(.semibold)).foregroundStyle(.white)
                         Text("@\(username)").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.95))
@@ -108,6 +111,43 @@ private struct ProfileHeaderCard: View {
         .frame(height: 150)
         .padding(.horizontal, 20)
         .shadow(color: .black.opacity(0.08), radius: 10, y: 6)
+    }
+}
+
+// Reusable avatar
+struct AvatarView: View {
+    let photoURL: String?
+    let avatarKey: String?
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle().fill(.white.opacity(0.25))
+            if let s = photoURL, let url = URL(string: s) {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .empty: ProgressView()
+                    case .success(let img): img.resizable().scaledToFill()
+                    case .failure: assetOrSymbol
+                    @unknown default: assetOrSymbol
+                    }
+                }
+                .clipShape(Circle())
+            } else {
+                assetOrSymbol
+            }
+        }
+        .frame(width: size, height: size)
+    }
+
+    @ViewBuilder private var assetOrSymbol: some View {
+        if let key = avatarKey, !key.isEmpty {
+            Image(key).resizable().scaledToFill().clipShape(Circle())
+        } else {
+            Image(systemName: "person.circle.fill")
+                .resizable().scaledToFit()
+                .foregroundStyle(.white)
+        }
     }
 }
 
