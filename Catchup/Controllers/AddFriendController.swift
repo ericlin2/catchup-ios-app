@@ -16,6 +16,7 @@ struct UserLite: Identifiable {
     let uid: String
     let displayName: String
     let username: String
+    let photoURL: String?
 }
 
 @MainActor
@@ -62,7 +63,8 @@ final class AddFriendController: ObservableObject {
             let v = d.data()
             guard let name = v["displayName"] as? String,
                   let uname = v["username"] as? String else { return nil }
-            return UserLite(uid: d.documentID, displayName: name, username: uname)
+            let photo = v["photoURL"] as? String          // ← read from users/{uid}.photoURL
+            return UserLite(uid: d.documentID, displayName: name, username: uname, photoURL: photo)
         }
         await refreshSentState()
     }
