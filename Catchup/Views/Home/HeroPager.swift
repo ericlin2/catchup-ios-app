@@ -53,13 +53,7 @@ struct HeroAnswerCard: View {
 
             // bottom band with avatar + author + heart
             HStack(spacing: 12) {
-                Image(systemName: vm.avatarSystemImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 38, height: 38)
-                    .foregroundStyle(.white)
-                    .padding(6)
-                    .background(Circle().fill(.white.opacity(0.25)))
+                AvatarView(photoURL: vm.authorPhotoURL, avatarKey: nil, size: 38) // ← use your reusable avatar
 
                 Text("\(vm.authorName) answered!")
                     .font(.headline.weight(.semibold))
@@ -75,6 +69,7 @@ struct HeroAnswerCard: View {
                 }
                 .buttonStyle(.plain)
             }
+
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .background(

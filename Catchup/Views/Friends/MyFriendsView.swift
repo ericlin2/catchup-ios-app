@@ -43,6 +43,9 @@ struct MyFriendsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { vm.start() }
         .refreshable { await vm.refresh() }
+        .safeAreaInset(edge: .bottom) {
+            Color.clear.frame(height: 96)
+        }
     }
 }
 
