@@ -100,5 +100,9 @@ final class QuestionFlowController: ObservableObject {
             self.error = error.localizedDescription
         }
     }
+    
+    var categoryDisplayName: String {
+        selectedCategory?.rawValue ?? ""
+    }
 }
 
