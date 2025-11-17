@@ -110,7 +110,7 @@ private struct HeroPlaceholderCard: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color.gray)
+                .fill(Color.gray.opacity(0.75))
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("No answers yet")

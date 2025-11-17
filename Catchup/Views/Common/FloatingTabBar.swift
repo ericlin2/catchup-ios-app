@@ -17,8 +17,8 @@ struct FloatingTabBar: View {
 
     var body: some View {
         HStack(spacing: 28) {
-            TabIcon(systemName: "greetingcard", tab: .home, onInboxTap: nil)
-            TabIcon(systemName: "star", tab: .prompt, onInboxTap: nil)
+            TabIcon(systemName: "greetingcard.fill", tab: .home, onInboxTap: nil)
+            TabIcon(systemName: "star.fill", tab: .prompt, onInboxTap: nil)
             // Inbox routes via closure to push ReceivedAnswersView
             TabIcon(systemName: "text.bubble.fill", tab: .inbox, onInboxTap: onInboxTap)
             TabIcon(systemName: "person.fill", tab: .profile, onInboxTap: nil)
