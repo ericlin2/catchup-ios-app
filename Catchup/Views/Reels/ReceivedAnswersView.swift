@@ -367,6 +367,7 @@ private struct AnswerShareCard: View {
 // MARK: - ReceivedAnswersView root
 
 struct ReceivedAnswersView: View {
+    @Environment(\.dismiss) private var dismiss      // ← ADD THIS
     @StateObject private var vm: ReceivedAnswersController
     let showsBackButton: Bool
 
@@ -399,17 +400,33 @@ struct ReceivedAnswersView: View {
                 if vm.items.isEmpty {
                     Color.white
                 } else {
-                    // Match the current reel’s category color
                     colorForCategory(vm.items[vm.currentIndex].answer.category)
                 }
             }
             .ignoresSafeArea()
         )
         .animation(.easeInOut(duration: 0.25), value: vm.currentIndex)
-        .onAppear { vm.start() }
-        .onDisappear { vm.stop() }
+        .overlay(alignment: .topLeading) {
+            if showsBackButton {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(8)
+                        .background(
+                            Circle().fill(Color.black.opacity(0.35))
+                        )
+                }
+                .padding(.leading, 16)
+                .padding(.top, 12)
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { vm.start() }
+        .onDisappear { vm.stop() }
     }
 }

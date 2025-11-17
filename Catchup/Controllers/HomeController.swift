@@ -51,6 +51,7 @@ final class HomeController: ObservableObject {
                             promptText: d.promptText,
                             authorName: d.name.isEmpty ? "Friend" : d.name,
                             authorPhotoURL: photo,
+                            category: d.category,
                             createdAt: d.createdAt
                         )
                     }
@@ -77,5 +78,6 @@ struct AnswerCardVM: Identifiable, Hashable {
     let promptText: String
     let authorName: String
     let authorPhotoURL: String?   // used by the hero avatar
+    let category: String?
     let createdAt: Date
 }

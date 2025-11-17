@@ -6,6 +6,26 @@
 //
 import SwiftUI
 
+private func heroColorForCategory(_ category: String?) -> Color {
+    switch category?.lowercased() {
+    case let c? where c.contains("self reflection"):
+        return Color("CU.Orange")
+    case let c? where c.contains("memories"):
+        return Color("CU.Indigo")
+    case let c? where c.contains("relationships"):
+        return Color("CU.Pink")
+    case let c? where c.contains("would you rather"):
+        return Color("CU.Green")
+    case let c? where c.contains("goals"):
+        return Color("CU.Red")
+    case let c? where c.contains("gratitude"):
+        return Color("CU.Yellow")
+    default:
+        return Color.gray  // fallback if missing
+    }
+}
+
+
 struct HeroPager: View {
     let answers: [AnswerCardVM]
     @State private var index: Int = 0
@@ -41,12 +61,13 @@ struct HeroAnswerCard: View {
         ZStack(alignment: .bottomLeading) {
             // background
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color("CU.Orange"))
+                .fill(heroColorForCategory(vm.category))
+
             // prompt text
             VStack(alignment: .leading, spacing: 0) {
                 Text(vm.promptText)
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(.black.opacity(0.9))
+                    .foregroundStyle(.white)
                     .padding(20)
                 Spacer()
             }
@@ -74,7 +95,7 @@ struct HeroAnswerCard: View {
             .padding(.vertical, 10)
             .background(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(Color("CU.Brown"))
+                    .fill(Color.black.opacity(0.20))
                     .frame(height: 64)
                     .offset(y: 0),
                 alignment: .bottom
@@ -89,16 +110,18 @@ private struct HeroPlaceholderCard: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(Color("CU.Orange"))
+                .fill(Color.gray)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("No answers yet")
                     .font(.title3.weight(.semibold))
-                    .foregroundStyle(.black.opacity(0.9))
+                    .foregroundStyle(.white)
+                    
 
                 Text("When friends share answers, they’ll appear here.")
                     .font(.subheadline)
-                    .foregroundStyle(.black.opacity(0.75))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .padding(.bottom, 60)
             }
             .padding(20)
 
@@ -121,7 +144,7 @@ private struct HeroPlaceholderCard: View {
             .padding(.vertical, 10)
             .background(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(Color("CU.Brown"))
+                    .fill(Color.black.opacity(0.20))
                     .frame(height: 64)
                     .offset(y: 0),
                 alignment: .bottom
