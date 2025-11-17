@@ -9,6 +9,29 @@
 import SwiftUI
 import UIKit
 
+private func colorForCategory(_ category: String?) -> Color {
+    let base: Color
+
+    switch category?.lowercased() {
+    case let c? where c.contains("self reflection"):
+        base = Color("CU.Orange")
+    case let c? where c.contains("memories"):
+        base = Color("CU.Indigo")
+    case let c? where c.contains("relationships"):
+        base = Color("CU.Pink")
+    case let c? where c.contains("would you rather"):
+        base = Color("CU.Green")
+    case let c? where c.contains("goals"):
+        base = Color("CU.Red")
+    case let c? where c.contains("gratitude"):
+        base = Color("CU.Yellow")
+    default:
+        base = Color.black   // fallback
+    }
+
+    return base
+}
+
 // MARK: - Simple vertical pager with page snap (TikTok/IG Reels style)
 struct VerticalPager<Content: View>: View {
     @Binding var index: Int
@@ -27,7 +50,7 @@ struct VerticalPager<Content: View>: View {
                         }
                     }
                 }
-                .scrollDisabled(true) // <-- key: disable native scrolling
+                .scrollDisabled(true)
                 .onChange(of: index) { _, new in
                     withAnimation(.easeInOut(duration: 0.22)) {
                         proxy.scrollTo(new, anchor: .top)
@@ -36,12 +59,11 @@ struct VerticalPager<Content: View>: View {
                 .onAppear {
                     proxy.scrollTo(index, anchor: .top)
                 }
-                // Snap logic based on predicted end translation (accounts for velocity)
                 .gesture(
                     DragGesture(minimumDistance: 10, coordinateSpace: .local)
                         .onEnded { value in
                             let h = geo.size.height
-                            let delta = value.predictedEndTranslation.height // momentum aware
+                            let delta = value.predictedEndTranslation.height
                             let threshold = h * 0.15
 
                             var next = index
@@ -51,7 +73,6 @@ struct VerticalPager<Content: View>: View {
                             withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
                                 index = next
                             }
-                            // ensure it lands exactly on the page
                             withAnimation(.easeInOut(duration: 0.2)) {
                                 proxy.scrollTo(index, anchor: .top)
                             }
@@ -65,13 +86,11 @@ struct VerticalPager<Content: View>: View {
 
 // MARK: - Share helpers
 
-/// Identifiable wrapper so `.sheet(item:)` only presents when an actual image exists.
 private struct ShareItem: Identifiable {
     let id = UUID()
     let image: UIImage
 }
 
-/// UIActivityViewController wrapper with completion callback
 private struct ShareSheet: UIViewControllerRepresentable {
     let activityItems: [Any]
     var onComplete: (() -> Void)? = nil
@@ -87,27 +106,33 @@ private struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
-// MARK: - Snapshot helper using ImageRenderer (iOS 16+) with a fallback for earlier versions.
+// MARK: - Snapshot helper
+
 extension View {
     @MainActor
-    func snapshotImageAsync(size: CGSize, scale: CGFloat = UIScreen.main.scale, forceDark: Bool = true) async -> UIImage? {
-        // Give SwiftUI a tick to apply environment and proposed size
+    func snapshotImageAsync(
+        size: CGSize,
+        scale: CGFloat = UIScreen.main.scale,
+        forceDark: Bool = true
+    ) async -> UIImage? {
         await Task.yield()
 
         if #available(iOS 16.0, *) {
-            let renderer = ImageRenderer(content: self.environment(\.colorScheme, forceDark ? .dark : .light))
+            let renderer = ImageRenderer(
+                content: self.environment(\.colorScheme, forceDark ? .dark : .light)
+            )
             renderer.proposedSize = .init(size)
             renderer.scale = scale
 
-            // Defer to next runloop to ensure layout at proposed size
             await Task.yield()
             return renderer.uiImage
         } else {
-            let host = UIHostingController(rootView: self.environment(\.colorScheme, forceDark ? .dark : .light))
+            let host = UIHostingController(
+                rootView: self.environment(\.colorScheme, forceDark ? .dark : .light)
+            )
             host.view.bounds = CGRect(origin: .zero, size: size)
             host.view.backgroundColor = .clear
 
-            // Force layout
             host.view.setNeedsLayout()
             host.view.layoutIfNeeded()
 
@@ -125,39 +150,45 @@ extension View {
 
 struct AnswerReelCard: View {
     let vm: AnswerReelVM
+    let showsBackButton: Bool
 
-    // UPDATED: Drive sheet by data (Identifiable share item), not a boolean.
     @State private var shareItem: ShareItem?
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
-            // background
-            LinearGradient(gradient: Gradient(colors: [
-                Color.black.opacity(0.75),
-                Color.black.opacity(0.95)
-            ]), startPoint: .top, endPoint: .bottom)
+            Color.clear
+            LinearGradient(
+                gradient: Gradient(colors: [
+                    colorForCategory(vm.answer.category).opacity(0.95)
+                ]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
 
             VStack(alignment: .leading, spacing: 16) {
-                // Header (sender + category + date)
+                // Header (back? + avatar + category + date + share)
                 HStack(alignment: .center, spacing: 12) {
-                    // avatar (optional)
-//                    ZStack {
-//                        Circle().fill(.white.opacity(0.18))
-//                        Image(systemName: "person.fill")
-//                            .foregroundStyle(.white.opacity(0.95))
-//                    }
-//                    .frame(width: 36, height: 36)
-                    
-                    // avatar (reuses the shared AvatarView)
-                    AvatarView(photoURL: vm.answer.photoURL, avatarKey: nil, size: 36)
 
+                    if showsBackButton {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 18, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(8)
+                                .background(Circle().fill(.white.opacity(0.15)))
+                        }
+                    }
+
+                    AvatarView(photoURL: vm.answer.photoURL, avatarKey: nil, size: 36)
 
                     VStack(alignment: .leading, spacing: 6) {
                         Text(vm.answer.name.isEmpty ? "Friend" : vm.answer.name)
                             .font(.headline.weight(.semibold))
                             .foregroundStyle(.white)
 
-                        // category + date stacked
                         VStack(alignment: .leading, spacing: 4) {
                             if let c = vm.answer.category, !c.isEmpty {
                                 Text(c)
@@ -176,7 +207,6 @@ struct AnswerReelCard: View {
 
                     Spacer()
 
-                    // Share button
                     Button {
                         captureAndShare()
                     } label: {
@@ -197,7 +227,10 @@ struct AnswerReelCard: View {
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.08)))
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(.white.opacity(0.08))
+                        )
                 }
 
                 // Answer
@@ -205,15 +238,22 @@ struct AnswerReelCard: View {
                     Text("Answer")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.white.opacity(0.9))
-                    ScrollView { // in case of long answers
+
+                    VStack {
                         Text(vm.answer.text)
                             .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
                             .padding(12)
+
+                        Spacer()   // <— pushes content to top
                     }
-                    .frame(maxHeight: 280)
-                    .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.06)))
+                    .frame(maxHeight: 280, alignment: .top)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(.white.opacity(0.06))
+                    )
                 }
+
 
                 Spacer()
             }
@@ -221,16 +261,13 @@ struct AnswerReelCard: View {
             .padding(.top, 18)
             .padding(.bottom, 26)
         }
-        // UPDATED: Present when `shareItem` becomes non-nil (image is ready).
         .sheet(item: $shareItem) { item in
             ShareSheet(activityItems: [item.image]) {
-                // Reset so subsequent shares present cleanly
                 shareItem = nil
             }
         }
     }
 
-    // UPDATED: Only set shareItem *after* we have a real image.
     private func captureAndShare() {
         Task { @MainActor in
             let screen = UIScreen.main.bounds.size
@@ -248,10 +285,14 @@ private struct AnswerShareCard: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(gradient: Gradient(colors: [
-                Color.black.opacity(0.75),
-                Color.black.opacity(0.95)
-            ]), startPoint: .top, endPoint: .bottom)
+            LinearGradient(
+                gradient: Gradient(colors: [
+                    Color.black.opacity(0.75),
+                    Color.black.opacity(0.95)
+                ]),
+                startPoint: .top,
+                endPoint: .bottom
+            )
 
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .center, spacing: 12) {
@@ -294,7 +335,10 @@ private struct AnswerShareCard: View {
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.08)))
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(.white.opacity(0.08))
+                        )
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
@@ -305,7 +349,10 @@ private struct AnswerShareCard: View {
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(.white.opacity(0.06)))
+                        .background(
+                            RoundedRectangle(cornerRadius: 14)
+                                .fill(.white.opacity(0.06))
+                        )
                 }
 
                 Spacer()
@@ -320,28 +367,49 @@ private struct AnswerShareCard: View {
 // MARK: - ReceivedAnswersView root
 
 struct ReceivedAnswersView: View {
-    @Environment(\.dismiss) private var dismiss
-    @StateObject private var vm = ReceivedAnswersController()
+    @StateObject private var vm: ReceivedAnswersController
+    let showsBackButton: Bool
+
+    init(showsBackButton: Bool = false) {
+        _vm = StateObject(wrappedValue: ReceivedAnswersController())
+        self.showsBackButton = showsBackButton
+    }
 
     var body: some View {
         ZStack {
             if vm.items.isEmpty {
                 VStack(spacing: 10) {
-                    Image(systemName: "text.bubble.fill").font(.largeTitle).foregroundStyle(.secondary)
-                    Text("No shared answers yet").foregroundStyle(.secondary)
+                    Image(systemName: "text.bubble.fill")
+                        .font(.largeTitle)
+                        .foregroundStyle(.secondary)
+                    Text("No shared answers yet")
+                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity) // fill viewport
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.white)
             } else {
                 VerticalPager(index: $vm.currentIndex, count: vm.items.count) { i in
-                    AnswerReelCard(vm: vm.items[i])
+                    AnswerReelCard(vm: vm.items[i], showsBackButton: showsBackButton)
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity) // ensure full-screen height
-        .background(Color.black.ignoresSafeArea())
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            Group {
+                if vm.items.isEmpty {
+                    Color.white
+                } else {
+                    // Match the current reel’s category color
+                    colorForCategory(vm.items[vm.currentIndex].answer.category)
+                }
+            }
+            .ignoresSafeArea()
+        )
+        .animation(.easeInOut(duration: 0.25), value: vm.currentIndex)
         .onAppear { vm.start() }
         .onDisappear { vm.stop() }
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
     }
 }

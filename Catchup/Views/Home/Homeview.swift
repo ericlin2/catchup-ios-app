@@ -67,8 +67,9 @@ struct HomeView: View {
                 QuestionComposeView(flow: flow)
             }
             .navigationDestination(isPresented: $showReceived) {
-                ReceivedAnswersView()
+                ReceivedAnswersView(showsBackButton: true)
             }
+
 
             // Toolbar
             .toolbar {
