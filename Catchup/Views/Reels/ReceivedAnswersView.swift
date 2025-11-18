@@ -170,17 +170,17 @@ struct AnswerReelCard: View {
                 // Header (back? + avatar + category + date + share)
                 HStack(alignment: .center, spacing: 12) {
 
-                    if showsBackButton {
-                        Button {
-                            dismiss()
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 18, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(8)
-                                .background(Circle().fill(.white.opacity(0.15)))
-                        }
-                    }
+//                    if showsBackButton {
+//                        Button {
+//                            dismiss()
+//                        } label: {
+//                            Image(systemName: "chevron.left")
+//                                .font(.system(size: 18, weight: .semibold))
+//                                .foregroundStyle(.white)
+//                                .padding(8)
+//                                .background(Circle().fill(.white.opacity(0.15)))
+//                        }
+//                    }
 
                     AvatarView(photoURL: vm.answer.photoURL, avatarKey: nil, size: 36)
 
@@ -218,6 +218,7 @@ struct AnswerReelCard: View {
                     .accessibilityLabel("Share")
                 }
 
+
                 // Question
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Question")
@@ -226,6 +227,7 @@ struct AnswerReelCard: View {
                     Text(vm.answer.promptText)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                         .padding(12)
                         .background(
                             RoundedRectangle(cornerRadius: 14)
@@ -257,8 +259,8 @@ struct AnswerReelCard: View {
 
                 Spacer()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 18)
+            .padding(.horizontal, 32)
+            .padding(.top, 32)
             .padding(.bottom, 26)
         }
         .sheet(item: $shareItem) { item in
@@ -272,34 +274,39 @@ struct AnswerReelCard: View {
         Task { @MainActor in
             let screen = UIScreen.main.bounds.size
             let card = AnswerShareCard(vm: vm)
-            if let image = await card.snapshotImageAsync(size: screen, forceDark: true) {
+            if let image = await card.snapshotImageAsync(size: screen, forceDark: false) {
                 shareItem = ShareItem(image: image)
             }
         }
     }
 }
 
-// A share-optimized version of the card content without buttons or animations.
 private struct AnswerShareCard: View {
     let vm: AnswerReelVM
 
     var body: some View {
         ZStack {
+            // Full-bleed category background
             LinearGradient(
                 gradient: Gradient(colors: [
-                    Color.black.opacity(0.75),
-                    Color.black.opacity(0.95)
+                    colorForCategory(vm.answer.category),
+                    colorForCategory(vm.answer.category).opacity(0.9)
                 ]),
                 startPoint: .top,
                 endPoint: .bottom
             )
+            .ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 16) {
+                // HEADER (static avatar, no network)
                 HStack(alignment: .center, spacing: 12) {
                     ZStack {
                         Circle().fill(.white.opacity(0.18))
-                        Image(systemName: "person.fill")
-                            .foregroundStyle(.white.opacity(0.95))
+
+                        // Use first letter of name as a nice, deterministic avatar
+                        Text(String((vm.answer.name.first ?? "F")))
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(.white)
                     }
                     .frame(width: 36, height: 36)
 
@@ -315,7 +322,10 @@ private struct AnswerShareCard: View {
                                     .foregroundStyle(.white.opacity(0.9))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
-                                    .background(Capsule().fill(.white.opacity(0.18)))
+                                    .background(
+                                        Capsule()
+                                            .fill(.white.opacity(0.18))
+                                    )
                             }
 
                             Text(vm.answer.createdAt.formatted(date: .abbreviated, time: .shortened))
@@ -327,10 +337,12 @@ private struct AnswerShareCard: View {
                     Spacer()
                 }
 
+                // QUESTION
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Question")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.white.opacity(0.9))
+
                     Text(vm.answer.promptText)
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.white)
@@ -341,10 +353,12 @@ private struct AnswerShareCard: View {
                         )
                 }
 
+                // ANSWER
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Answer")
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.white.opacity(0.9))
+
                     Text(vm.answer.text)
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -363,6 +377,8 @@ private struct AnswerShareCard: View {
         }
     }
 }
+
+
 
 // MARK: - ReceivedAnswersView root
 
@@ -423,9 +439,8 @@ struct ReceivedAnswersView: View {
                 .padding(.top, 12)
             }
         }
-        .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationBarHidden(true)
         .onAppear { vm.start() }
         .onDisappear { vm.stop() }
     }
