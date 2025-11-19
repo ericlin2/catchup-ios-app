@@ -100,7 +100,8 @@ struct FriendMultiPickerSheet: View {
                         displayName: u.displayName,
                         username: u.username,
                         photoURL: u.photoURL,
-                        since: e.since
+                        since: e.since,
+                        streaks: e.streaks
                     )
                 } else {
                     return FriendRowVM(
@@ -108,7 +109,8 @@ struct FriendMultiPickerSheet: View {
                         displayName: e.friendName.isEmpty ? "Friend" : e.friendName,
                         username: e.friendUsername.isEmpty ? "unknown" : e.friendUsername,
                         photoURL: nil,
-                        since: e.since
+                        since: e.since,
+                        streaks: e.streaks
                     )
                 }
             }

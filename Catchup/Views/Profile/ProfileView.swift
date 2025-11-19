@@ -9,13 +9,19 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
 
-                    ProfileHeaderCard(
-                        name: session.user?.displayName ?? "John Pork",
-                        username: session.user?.username ?? "john_pork",
-                        joined: joinedString(from: session.user?.createdAt),
-                        photoURL: session.user?.photoURL,          // ← add
-                    )
-
+                    
+                    NavigationLink {
+                        AccountSettingsView()
+                    } label: {
+                        ProfileHeaderCard(
+                            name: session.user?.displayName ?? "John Pork",
+                            username: session.user?.username ?? "john_pork",
+                            joined: joinedString(from: session.user?.createdAt),
+                            photoURL: session.user?.photoURL,          // ← add
+                            streakDays: session.user?.stats.streakDays ?? 0
+                        )
+                    }
+                    .buttonStyle(.plain)
 
                     VStack(spacing: 14) {
                         // NavigationLink row for Account Settings
@@ -34,7 +40,11 @@ struct ProfileView: View {
                         }
                         .buttonStyle(.plain)
 
-                        ProfileRowButton(title: "App Settings") { /* TODO */ }
+                        NavigationLink { AppSettingsView() } label: {
+                            ProfileRowVisual(title: "App Settings")
+                        }
+                        .buttonStyle(.plain)
+
                         ProfileRowButton(title: "Notifications") { /* TODO */ }
 
                         Button(action: { auth.signOut() }) {
@@ -76,6 +86,8 @@ private struct ProfileHeaderCard: View {
     let joined: String
     var photoURL: String? = nil          // add
     var avatarKey: String? = nil         // add
+    let streakDays: Int
+
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -89,6 +101,21 @@ private struct ProfileHeaderCard: View {
                         Text("@\(username)").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.95))
                     }
                     Spacer()
+                    VStack(spacing: 2) {
+                            Text("\(streakDays)")
+                                .font(.title2.bold())
+                                .foregroundStyle(.white)
+
+                            Text("Streak 🔥")
+                                .font(.caption2)
+                                .foregroundStyle(.white.opacity(0.9))
+                        }
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.white.opacity(0.22))
+                        )
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 16)
