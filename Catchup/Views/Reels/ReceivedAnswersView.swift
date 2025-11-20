@@ -273,6 +273,7 @@ struct AnswerReelCard: View {
                                 if let count = reactions.counts[emoji], count > 0 {
                                     Text("\(count)")
                                         .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(.white)
                                 }
                             }
                             .padding(.horizontal, 8)
