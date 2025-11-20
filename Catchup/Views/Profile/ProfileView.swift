@@ -9,16 +9,19 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
 
-                    ProfileHeaderCard(
-                        name: session.user?.displayName ?? "John Pork",
-                        username: session.user?.username ?? "john_pork",
-                        joined: joinedString(from: session.user?.createdAt),
-                        photoURL: session.user?.photoURL,          // ← add
-                    )
+                    NavigationLink {
+                        AccountSettingsView()
+                    } label: {
+                        ProfileHeaderCard(
+                            name: session.user?.displayName ?? "Firstname Lastname",
+                            username: session.user?.username ?? "username",
+                            joined: joinedString(from: session.user?.createdAt),
+                            photoURL: session.user?.photoURL
+                        )
+                    }
 
 
                     VStack(spacing: 14) {
-                        // NavigationLink row for Account Settings
                         NavigationLink {
                             AccountSettingsView()
                         } label: {
@@ -26,7 +29,6 @@ struct ProfileView: View {
                         }
                         .buttonStyle(.plain)
 
-                        // NavigationLink uses a NON-button row
                         NavigationLink {
                             MyFriendsView()
                         } label: {
@@ -74,8 +76,8 @@ private struct ProfileHeaderCard: View {
     let name: String
     let username: String
     let joined: String
-    var photoURL: String? = nil          // add
-    var avatarKey: String? = nil         // add
+    var photoURL: String? = nil
+    var avatarKey: String? = nil
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
