@@ -12,7 +12,7 @@ import FirebaseFirestore
 struct AnswerDoc: Identifiable {
     let id: String
     let promptText: String
-    let category: String?          // NEW
+    let category: String?
     let authorUid: String
     let name: String
     let photoURL: String?
@@ -26,7 +26,7 @@ final class AnswersRepository: AnswersRepositoryType {
     /// Create a text-only answer and return its id.
     func createAnswer(
         promptText: String,
-        category: String?,          // NEW
+        category: String?,
         author: User,
         text: String,
         recipients: [String]
@@ -34,7 +34,7 @@ final class AnswersRepository: AnswersRepositoryType {
         let doc = db.collection("answers").document()
         let data: [String: Any] = [
             "promptText": promptText,
-            "category": category as Any,                     // NEW
+            "category": category as Any,
             "authorUid": author.uid,
             "name": author.displayName,
             "photoURL": author.photoURL as Any,
@@ -62,7 +62,7 @@ final class AnswersRepository: AnswersRepositoryType {
                     return AnswerDoc(
                         id: d.documentID,
                         promptText: v["promptText"] as? String ?? "",
-                        category: v["category"] as? String,       // NEW
+                        category: v["category"] as? String,
                         authorUid: v["authorUid"] as? String ?? "",
                         name: v["name"] as? String ?? "",
                         photoURL: v["photoURL"] as? String,
