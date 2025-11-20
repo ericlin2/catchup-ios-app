@@ -77,3 +77,57 @@ final class AnswersRepository: AnswersRepositoryType {
     }
 }
 
+extension AnswersRepository {
+
+    /// Stream comments for one answer (oldest first).
+    func commentsStream(for answerId: String)
+        -> AsyncThrowingStream<[Comment], Error>
+    {
+        AsyncThrowingStream { continuation in
+            let query = db.collection("answers")
+                .document(answerId)
+                .collection("comments")
+                .order(by: "createdAt", descending: false)
+
+            let listener = query.addSnapshotListener { snapshot, error in
+                if let error {
+                    continuation.yield(with: .failure(error))
+                    return
+                }
+
+                let comments = (snapshot?.documents ?? [])
+                    .compactMap { Comment(doc: $0) }
+
+                continuation.yield(comments)
+            }
+
+            continuation.onTermination = { _ in
+                listener.remove()
+            }
+        }
+    }
+
+    /// Add a new comment to an answer.
+    func addComment(
+        to answerId: String,
+        authorUid: String,
+        authorName: String,
+        text: String
+    ) async throws {
+        let commentsRef = db.collection("answers")
+            .document(answerId)
+            .collection("comments")
+
+        let doc = commentsRef.document()
+
+        let data: [String: Any] = [
+            "authorUid": authorUid,
+            "authorName": authorName,
+            "text": text,
+            "createdAt": Timestamp(date: Date())
+        ]
+
+        try await doc.setData(data)
+    }
+}
+
