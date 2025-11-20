@@ -86,7 +86,6 @@ private struct ProfileHeaderCard: View {
                     AvatarView(photoURL: photoURL, avatarKey: avatarKey, size: 56)  // ← use it
                     VStack(alignment: .leading, spacing: 4) {
                         Text(name).font(.title3.weight(.semibold)).foregroundStyle(.white)
-                        Text("@\(username)").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.95))
                     }
                     Spacer()
                 }
