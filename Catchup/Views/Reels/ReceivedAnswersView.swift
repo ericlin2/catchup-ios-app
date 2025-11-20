@@ -8,6 +8,7 @@
 
 import SwiftUI
 import UIKit
+import FirebaseAuth
 
 private func colorForCategory(_ category: String?) -> Color {
     let base: Color
@@ -156,6 +157,22 @@ struct AnswerReelCard: View {
     @State private var showComments = false
     @Environment(\.dismiss) private var dismiss
 
+    // Reactions controller (Slack-style reactions)
+    @StateObject private var reactions: ReactionsController
+
+    // Fixed emoji set (5 basics)
+    private let reactionEmojis = ["👍", "❤️", "😂", "😮", "🥹"]
+
+    init(vm: AnswerReelVM, showsBackButton: Bool) {
+        self.vm = vm
+        self.showsBackButton = showsBackButton
+
+        let uid = Auth.auth().currentUser?.uid ?? ""
+        _reactions = StateObject(
+            wrappedValue: ReactionsController(answer: vm.answer, currentUid: uid)
+        )
+    }
+
     var body: some View {
         ZStack {
             Color.clear
@@ -168,21 +185,8 @@ struct AnswerReelCard: View {
             )
 
             VStack(alignment: .leading, spacing: 16) {
-                // Header (back? + avatar + category + date + share)
+                // Header (avatar + meta + share)
                 HStack(alignment: .center, spacing: 12) {
-
-//                    if showsBackButton {
-//                        Button {
-//                            dismiss()
-//                        } label: {
-//                            Image(systemName: "chevron.left")
-//                                .font(.system(size: 18, weight: .semibold))
-//                                .foregroundStyle(.white)
-//                                .padding(8)
-//                                .background(Circle().fill(.white.opacity(0.15)))
-//                        }
-//                    }
-
                     AvatarView(photoURL: vm.answer.photoURL, avatarKey: nil, size: 36)
 
                     VStack(alignment: .leading, spacing: 6) {
@@ -219,7 +223,6 @@ struct AnswerReelCard: View {
                     .accessibilityLabel("Share")
                 }
 
-
                 // Question
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Question")
@@ -248,7 +251,7 @@ struct AnswerReelCard: View {
                             .frame(maxWidth: .infinity, alignment: .topLeading)
                             .padding(12)
 
-                        Spacer()   // <— pushes content to top
+                        Spacer()
                     }
                     .frame(maxHeight: 280, alignment: .top)
                     .background(
@@ -256,15 +259,44 @@ struct AnswerReelCard: View {
                             .fill(.white.opacity(0.06))
                     )
                 }
-                
-                HStack {
+
+                // MARK: - Reactions row + Comments button
+                HStack(spacing: 8) {
+                    // Emoji reactions to the LEFT
+                    ForEach(reactionEmojis, id: \.self) { emoji in
+                        Button {
+                            Task { await reactions.toggle(emoji: emoji) }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(emoji)
+
+                                if let count = reactions.counts[emoji], count > 0 {
+                                    Text("\(count)")
+                                        .font(.caption2.weight(.semibold))
+                                }
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
+                            .background(
+                                Capsule().fill(
+                                    reactions.userReactions.contains(emoji)
+                                    ? Color.white.opacity(0.28)
+                                    : Color.white.opacity(0.16)
+                                )
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+
                     Spacer()
+
+                    // Existing Comments button on the RIGHT
                     Button {
                         showComments = true
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: "text.bubble")
-                            Text("Comments")
+//                            Text("Comments")
                         }
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.white)
@@ -275,7 +307,6 @@ struct AnswerReelCard: View {
                         )
                     }
                 }
-
 
                 Spacer()
             }
@@ -291,6 +322,8 @@ struct AnswerReelCard: View {
         .sheet(isPresented: $showComments) {
             CommentsView(answer: vm.answer)
         }
+        .onAppear { reactions.start() }
+        .onDisappear { reactions.stop() }
     }
 
     private func captureAndShare() {
@@ -303,6 +336,7 @@ struct AnswerReelCard: View {
         }
     }
 }
+
 
 private struct AnswerShareCard: View {
     let vm: AnswerReelVM

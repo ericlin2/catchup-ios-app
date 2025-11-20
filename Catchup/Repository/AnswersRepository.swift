@@ -131,3 +131,63 @@ extension AnswersRepository {
     }
 }
 
+// MARK: - Reactions
+
+extension AnswersRepository {
+
+    /// Stream reactions for one answer.
+    func reactionsStream(for answerId: String)
+        -> AsyncThrowingStream<[Reaction], Error>
+    {
+        AsyncThrowingStream { continuation in
+            let query = db.collection("answers")
+                .document(answerId)
+                .collection("reactions")
+
+            let listener = query.addSnapshotListener { snapshot, error in
+                if let error {
+                    continuation.yield(with: .failure(error))
+                    return
+                }
+
+                let reactions = (snapshot?.documents ?? [])
+                    .compactMap { Reaction(doc: $0) }
+
+                continuation.yield(reactions)
+            }
+
+            continuation.onTermination = { _ in
+                listener.remove()
+            }
+        }
+    }
+
+    /// Toggle one emoji reaction for a given user on a given answer.
+    func toggleReaction(
+        for answerId: String,
+        emoji: String,
+        userUid: String
+    ) async throws {
+        let reactionsRef = db.collection("answers")
+            .document(answerId)
+            .collection("reactions")
+
+        // Deterministic doc id: emoji + user
+        let docId = "\(emoji)_\(userUid)"
+        let docRef = reactionsRef.document(docId)
+
+        let snapshot = try await docRef.getDocument()
+        if snapshot.exists {
+            // User already reacted with this emoji → remove
+            try await docRef.delete()
+        } else {
+            // Add reaction
+            let data: [String: Any] = [
+                "emoji": emoji,
+                "userUid": userUid,
+                "createdAt": Timestamp(date: Date())
+            ]
+            try await docRef.setData(data)
+        }
+    }
+}
