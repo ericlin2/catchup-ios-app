@@ -153,6 +153,7 @@ struct AnswerReelCard: View {
     let showsBackButton: Bool
 
     @State private var shareItem: ShareItem?
+    @State private var showComments = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -255,6 +256,25 @@ struct AnswerReelCard: View {
                             .fill(.white.opacity(0.06))
                     )
                 }
+                
+                HStack {
+                    Spacer()
+                    Button {
+                        showComments = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "text.bubble")
+                            Text("Comments")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule().fill(.white.opacity(0.16))
+                        )
+                    }
+                }
 
 
                 Spacer()
@@ -267,6 +287,9 @@ struct AnswerReelCard: View {
             ShareSheet(activityItems: [item.image]) {
                 shareItem = nil
             }
+        }
+        .sheet(isPresented: $showComments) {
+            CommentsView(answer: vm.answer)
         }
     }
 
