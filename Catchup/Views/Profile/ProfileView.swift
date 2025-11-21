@@ -36,8 +36,6 @@ struct ProfileView: View {
                         }
                         .buttonStyle(.plain)
 
-                        ProfileRowButton(title: "App Settings") { /* TODO */ }
-                        ProfileRowButton(title: "Notifications") { /* TODO */ }
 
                         Button(action: { auth.signOut() }) {
                             HStack {
