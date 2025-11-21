@@ -52,7 +52,7 @@ struct AuthView: View {
                     .textFieldStyle(.roundedBorder)
 
                 if let error = auth.errorMessage {
-                    Text(error).foregroundStyle(.red).font(.footnote)
+                    Text("Incorrect email or password").foregroundStyle(.red).font(.footnote)
                 }
 
                 Button(action: primaryAction) {
