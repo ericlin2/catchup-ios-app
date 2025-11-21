@@ -43,7 +43,7 @@ final class QuestionFlowController: ObservableObject {
 
     // Default initializer for app use
     init(
-        promptService: PromptServiceType = MockPromptService(),
+        promptService: PromptServiceType = FirestorePromptService(),
         usersRepo: UsersRepositoryType = UsersRepository(),
         answersRepo: AnswersRepositoryType = AnswersRepository(),
         notifsRepo: NotificationsRepositoryType = NotificationsRepository(),
@@ -72,6 +72,19 @@ final class QuestionFlowController: ObservableObject {
         }
         isLoading = false
     }
+    
+    func loadNewPrompt() async {
+        guard let category = selectedCategory else { return }
+        do {
+            let q = try await promptService.generateQuestion(for: category)
+            await MainActor.run {
+                self.questionText = q
+            }
+        } catch {
+            print("Failed to load new prompt: \(error)")
+        }
+    }
+
 
     // Save the answer, then notify selected friends
     func submitAnswer() async {
