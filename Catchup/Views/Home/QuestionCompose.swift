@@ -63,6 +63,39 @@ struct QuestionComposeView: View {
                                 .fill(colorForCategory(flow.categoryDisplayName).opacity(0.75))
                         )
                 }
+                
+                // MARK: - SKIP BUTTON
+                Button {
+                    Task {
+                        // soft haptic
+                        let h = UIImpactFeedbackGenerator(style: .light)
+                        h.impactOccurred()
+
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                            flow.isLoading = true
+                        }
+
+                        await flow.loadNewPrompt()   // ⬅️ you'll add this in the controller
+
+                        withAnimation(.easeOut(duration: 0.25)) {
+                            flow.isLoading = false
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.triangle.2.circlepath")
+                        Text("Skip")
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(colorForCategory(flow.selectedCategory?.rawValue))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule()
+                            .fill(colorForCategory(flow.selectedCategory?.rawValue).opacity(0.15))
+                    )
+                }
+                .buttonStyle(.plain)
 
                 // MARK: - ANSWER FIELD
                 VStack(alignment: .leading, spacing: 10) {
