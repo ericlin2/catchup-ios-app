@@ -441,7 +441,7 @@ private struct AnswerShareCard: View {
 // MARK: - ReceivedAnswersView root
 
 struct ReceivedAnswersView: View {
-    @Environment(\.dismiss) private var dismiss      // ← ADD THIS
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var vm: ReceivedAnswersController
     let showsBackButton: Bool
 

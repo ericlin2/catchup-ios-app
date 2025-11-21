@@ -75,8 +75,7 @@ struct QuestionComposeView: View {
                             flow.isLoading = true
                         }
 
-                        await flow.loadNewPrompt()   // ⬅️ you'll add this in the controller
-
+                        await flow.loadNewPrompt()
                         withAnimation(.easeOut(duration: 0.25)) {
                             flow.isLoading = false
                         }

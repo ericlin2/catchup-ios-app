@@ -46,7 +46,7 @@ struct HomeView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 8)
 
-                    // Category grid entry point → generate question → navigate to compose
+                    // Category grid entry point -> generate question -> navigate to compose
                     CategoryGrid { category in
                         Task {
                             await flow.loadQuestion(for: category)

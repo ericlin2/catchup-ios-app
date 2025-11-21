@@ -33,7 +33,7 @@ final class CommentsController: ObservableObject {
                     }
                 }
             } catch {
-                // TODO: surface error if you want
+                // TODO: propagate error if needed
             }
         }
     }

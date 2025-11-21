@@ -4,7 +4,6 @@ import SwiftUI
 struct CategoryGrid: View {
     var onSelect: (QuestionCategory) -> Void
 
-    // If you add more categories later, just extend this list.
     private let items: [CategoryItem] = [
         .init(category: .selfReflection,
               title: "Self Reflection",
@@ -141,9 +140,6 @@ struct CategoryCard: View {
 // MARK: - Safe Color helper (avoids crashes if asset not present)
 private extension Color {
     init(asset name: String, fallback: Color) {
-        // This resolves even if the asset doesn't exist; on failure use fallback
         self = Color(name, bundle: .main)
-        // If you'd rather strictly fall back:
-        // if UIColor(named: name) != nil { self = Color(name) } else { self = fallback }
     }
 }

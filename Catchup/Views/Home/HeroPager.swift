@@ -74,7 +74,7 @@ struct HeroAnswerCard: View {
 
             // bottom band with avatar + author + heart
             HStack(spacing: 12) {
-                AvatarView(photoURL: vm.authorPhotoURL, avatarKey: nil, size: 38) // ← use your reusable avatar
+                AvatarView(photoURL: vm.authorPhotoURL, avatarKey: nil, size: 38)
 
                 Text("\(vm.authorName) answered!")
                     .font(.headline.weight(.semibold))

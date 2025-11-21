@@ -28,12 +28,12 @@ final class NotificationsController: ObservableObject {
                     await MainActor.run { self.incoming = items }
                 }
             } catch {
-                // handle errors if you want
+                // handle errors
             }
         }
     }
 
-    deinit { streamTask?.cancel() }              // <—
+    deinit { streamTask?.cancel() }            
     
     func accept(_ n: AppNotificationLite,
                 myDisplay: String, myUsername: String,

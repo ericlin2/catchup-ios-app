@@ -14,7 +14,7 @@ struct FriendMultiPickerSheet: View {
     @Binding var selected: Set<String>
 
     @State private var isLoading = true
-    @State private var rows: [FriendRowVM] = []   // ← view models w/ names from users
+    @State private var rows: [FriendRowVM] = []   // <- view models w/ names from users
 
     private let friendsRepo = FriendsRepository()
     private let usersRepo = UsersRepository()

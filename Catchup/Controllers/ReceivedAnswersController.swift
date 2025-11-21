@@ -35,7 +35,7 @@ final class ReceivedAnswersController: ObservableObject {
                     }
                 }
             } catch {
-                // surface error to UI if desired
+                // propagate error to UI if needed
             }
         }
     }
