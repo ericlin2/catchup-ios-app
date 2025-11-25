@@ -65,8 +65,18 @@ struct AddFriendView: View {
                             }
 
                             Spacer()
-
-                            if vm.sentTo.contains(user.uid) {
+                            
+                            if vm.existingFriends.contains(user.uid) {
+                                Text("Friends")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.gray)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 6)
+                                    .background(
+                                        Capsule().fill(Color.gray.opacity(0.3))
+                                    )
+                                
+                            } else if vm.sentTo.contains(user.uid) {
                                 Text("Sent")
                                     .font(.subheadline.weight(.semibold))
                                     .foregroundStyle(.gray)
