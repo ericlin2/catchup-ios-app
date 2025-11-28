@@ -8,7 +8,7 @@
 import SwiftUI
 import Combine
 
-enum AppTab: Int { case home = 0, prompt = 1, inbox = 2, profile = 3 }
+enum AppTab: Int { case home = 0, outbox = 1, inbox = 2, profile = 3 }
 
 final class TabRouter: ObservableObject {
     @Published var selected: AppTab = .home
