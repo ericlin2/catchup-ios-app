@@ -18,6 +18,7 @@ struct AnswerDoc: Identifiable {
     let photoURL: String?
     let text: String
     let createdAt: Date
+    let recipients: [String]
 }
 
 final class AnswersRepository: AnswersRepositoryType {
@@ -67,7 +68,8 @@ final class AnswersRepository: AnswersRepositoryType {
                         name: v["name"] as? String ?? "",
                         photoURL: v["photoURL"] as? String,
                         text: v["text"] as? String ?? "",
-                        createdAt: (v["createdAt"] as? Timestamp)?.dateValue() ?? Date()
+                        createdAt: (v["createdAt"] as? Timestamp)?.dateValue() ?? Date(),
+                        recipients: v["recipients"] as? [String] ?? []
                     )
                 }
                 continuation.yield(items)
@@ -188,6 +190,44 @@ extension AnswersRepository {
                 "createdAt": Timestamp(date: Date())
             ]
             try await docRef.setData(data)
+        }
+    }
+}
+
+extension AnswersRepository {
+    /// Stream of answers the user has SENT (authored), newest first.
+    func sentAnswersStream(for uid: String) -> AsyncThrowingStream<[AnswerDoc], Error> {
+        AsyncThrowingStream { continuation in
+            let qs = db.collection("answers")
+                .whereField("authorUid", isEqualTo: uid)
+                .order(by: "createdAt", descending: true)
+
+            let listener = qs.addSnapshotListener { snap, err in
+                if let err {
+                    continuation.yield(with: .failure(err))
+                    return
+                }
+
+                let items: [AnswerDoc] = (snap?.documents ?? []).compactMap { d in
+                    let v = d.data()
+                    return AnswerDoc(
+                        id: d.documentID,
+                        promptText: v["promptText"] as? String ?? "",
+                        category: v["category"] as? String,
+                        authorUid: v["authorUid"] as? String ?? "",
+                        name: v["name"] as? String ?? "",
+                        photoURL: v["photoURL"] as? String,
+                        text: v["text"] as? String ?? "",
+                        createdAt: (v["createdAt"] as? Timestamp)?.dateValue() ?? Date(),
+                        recipients: v["recipients"] as? [String] ?? []
+                    )
+                }
+                continuation.yield(items)
+            }
+
+            continuation.onTermination = { _ in
+                listener.remove()
+            }
         }
     }
 }
