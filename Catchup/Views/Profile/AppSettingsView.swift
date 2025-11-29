@@ -60,19 +60,18 @@ struct AppSettingsView: View {
                 .disabled(vm.isSaving)
             }
             
-            Section("Debug Notifications") {
-                Button("Test notification in 5 seconds") {
-                    let trig = timeIntervalTrigger(seconds: 5)
-                    let n = LocalNotification(
-                        id: "test-\(UUID().uuidString)",
-                        title: "Test Notification",
-                        body: "If you see this, local notifications are working ✅",
-                        userInfo: ["deeplink": "/debug"],
-                        trigger: trig
-                    )
-                    NotificationService.shared.schedule(n)
-                }
+            Button("Test local notif in 5s") {
+                let trig = timeIntervalTrigger(seconds: 5)
+                let n = LocalNotification(
+                    id: "test-\(UUID().uuidString)",
+                    title: "Test",
+                    body: "If you see this, local notifications work ✅",
+                    userInfo: nil,
+                    trigger: trig
+                )
+                NotificationService.shared.schedule(n)
             }
+
         }
         .navigationTitle("App Settings")
         .onAppear {

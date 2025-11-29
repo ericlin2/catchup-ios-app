@@ -48,6 +48,11 @@ final class SessionController: ObservableObject {
                 if let u = try? UserMapper.user(from: data, uid: snap.documentID) {
                     self.user = u              // <- publishes updates to views immediately
                 }
+                
+                LocalPushCoordinator.shared.ensureDailySchedules(
+                                    pushEnabled: true,
+                                    inAppNotification: true
+                                )
             }
     }
 

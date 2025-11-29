@@ -67,7 +67,6 @@ enum StreakDate {
             return (oldStreak + 1, todayKey)
         } else {
             // missed at least one day → reset to 1 for today
-            // (if you truly want it to become 0, change this to 0)
             return (1, todayKey)
         }
     }

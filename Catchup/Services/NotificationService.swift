@@ -8,9 +8,15 @@ import Foundation
 import UserNotifications
 
 enum AppNotifID {
-    static func newQuestion(_ date: Date = Date()) -> String { "newq-\(AppDate.yyyyMMdd(date))" }
-    static func streakReminder(_ date: Date = Date()) -> String { "streak-\(AppDate.yyyyMMdd(date))" }
+    // 9am question → truly daily repeating, constant ID
+    static let newQuestionDaily = "new-question-daily"
+    
+    // 9pm streak → one-shot per day, ID encodes date
+    static func streakReminder(for date: Date = Date()) -> String {
+        "streak-\(AppDate.yyyyMMdd(date))"
+    }
 }
+
 
 enum AppDate {
     static func yyyyMMdd(_ date: Date = Date()) -> String {
@@ -32,6 +38,17 @@ func dailyTrigger(hour: Int, minute: Int, repeats: Bool = true) -> UNCalendarNot
 func timeIntervalTrigger(seconds: TimeInterval, repeats: Bool = false) -> UNTimeIntervalNotificationTrigger {
     UNTimeIntervalNotificationTrigger(timeInterval: max(1, seconds), repeats: repeats)
 }
+
+func calendarTrigger(on date: Date,
+                     hour: Int,
+                     minute: Int,
+                     repeats: Bool = false) -> UNCalendarNotificationTrigger {
+    var comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+    comps.hour = hour
+    comps.minute = minute
+    return UNCalendarNotificationTrigger(dateMatching: comps, repeats: repeats)
+}
+
 
 struct LocalNotification {
     let id: String
