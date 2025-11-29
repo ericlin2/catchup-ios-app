@@ -131,7 +131,7 @@ struct HomeView: View {
                 guard let uid = Auth.auth().currentUser?.uid else { return }
                 let repo = NotificationsRepository()
                 do {
-                    for try await list in repo.unreadFriendRequests(for: uid) {
+                    for try await list in repo.unreadInbox(for: uid) {
                         hasUnreadNotifications = !list.isEmpty
                     }
                 } catch {

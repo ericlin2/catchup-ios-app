@@ -66,6 +66,40 @@ final class NotificationsRepository: NotificationsRepositoryType {
             continuation.onTermination = { _ in listener.remove() }
         }
     }
+    
+    // Unified inbox: all unread notifications (friend requests + answers, etc.)
+
+    func unreadInbox(for uid: String) -> AsyncThrowingStream<[AppNotificationLite], Error> {
+        AsyncThrowingStream { continuation in
+            let qs = db.collection("notifications")
+                .whereField("recipientUid", isEqualTo: uid)
+                .whereField("read", isEqualTo: false)
+                .order(by: "createdAt", descending: true)
+
+            let listener = qs.addSnapshotListener { snap, err in
+                if let err {
+                    continuation.yield(with: .failure(err))
+                    return
+                }
+                let list = (snap?.documents ?? []).map { d -> AppNotificationLite in
+                    let v = d.data()
+                    return AppNotificationLite(
+                        id: d.documentID,
+                        recipientUid: v["recipientUid"] as? String ?? "",
+                        type: v["type"] as? String ?? "",
+                        data: v["data"] as? [String: Any] ?? [:],
+                        read: v["read"] as? Bool ?? false,
+                        createdAt: (v["createdAt"] as? Timestamp)?.dateValue() ?? Date()
+                    )
+                }
+                continuation.yield(list)
+            }
+
+            continuation.onTermination = { _ in listener.remove() }
+        }
+    }
+
+
 
     func markRead(_ id: String) async throws {
         try await db.collection("notifications").document(id).updateData(["read": true])
