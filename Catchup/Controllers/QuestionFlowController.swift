@@ -92,10 +92,12 @@ final class QuestionFlowController: ObservableObject {
         guard !questionText.isEmpty else { error = "No question"; return }
 
         isLoading = true; defer { isLoading = false }
+
         do {
             let me = try await usersRepo.get(uid: uid)
             let categoryRaw = selectedCategory?.rawValue
 
+            // 1) Save the answer
             let answerId = try await answersRepo.createAnswer(
                 promptText: questionText,
                 category: categoryRaw,
@@ -104,15 +106,36 @@ final class QuestionFlowController: ObservableObject {
                 recipients: Array(selectedRecipientUids)
             )
 
+            // 2) Notify each friend
             for rid in selectedRecipientUids {
                 try await notifsRepo.notifyAnswerShared(from: me, to: rid, answerId: answerId)
             }
+
+            // 3) Update APP-WIDE STREAK
+            try await StreakService.shared.updateUserStreak(
+                uid: uid,
+                timezoneId: me.settings.timezone
+            )
+
+            // 4) Update FRIEND STREAKS
+            try await StreakService.shared.updateFriendStreaksForUser(
+                uid: uid,
+                recipients: Array(selectedRecipientUids),
+                timezoneId: me.settings.timezone
+            )
+
+            // 5) Cancel tonight’s streak reminder (already in your code)
+            LocalPushCoordinator.shared.cancelTonightsStreakReminder()
+
+            // 6) Clean up UI state
             answerDraft = ""
             selectedRecipientUids.removeAll()
+
         } catch {
             self.error = error.localizedDescription
         }
     }
+
     
     var categoryDisplayName: String {
         selectedCategory?.rawValue ?? ""

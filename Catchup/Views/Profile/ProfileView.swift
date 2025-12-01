@@ -9,19 +9,22 @@ struct ProfileView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
 
+                    
                     NavigationLink {
                         AccountSettingsView()
                     } label: {
                         ProfileHeaderCard(
-                            name: session.user?.displayName ?? "Firstname Lastname",
-                            username: session.user?.username ?? "username",
+                            name: session.user?.displayName ?? "John Pork",
+                            username: session.user?.username ?? "john_pork",
                             joined: joinedString(from: session.user?.createdAt),
-                            photoURL: session.user?.photoURL
+                            photoURL: session.user?.photoURL,          // ← add
+                            streakDays: session.user?.stats.streakDays ?? 0
                         )
                     }
-
+                    .buttonStyle(.plain)
 
                     VStack(spacing: 14) {
+                        // NavigationLink row for Account Settings
                         NavigationLink {
                             AccountSettingsView()
                         } label: {
@@ -29,6 +32,7 @@ struct ProfileView: View {
                         }
                         .buttonStyle(.plain)
 
+                        // NavigationLink uses a NON-button row
                         NavigationLink {
                             MyFriendsView()
                         } label: {
@@ -36,6 +40,12 @@ struct ProfileView: View {
                         }
                         .buttonStyle(.plain)
 
+                        NavigationLink { AppSettingsView() } label: {
+                            ProfileRowVisual(title: "App Settings")
+                        }
+                        .buttonStyle(.plain)
+
+                        ProfileRowButton(title: "Notifications") { /* TODO */ }
 
                         Button(action: { auth.signOut() }) {
                             HStack {
@@ -74,8 +84,10 @@ private struct ProfileHeaderCard: View {
     let name: String
     let username: String
     let joined: String
-    var photoURL: String? = nil
-    var avatarKey: String? = nil
+    var photoURL: String? = nil          // add
+    var avatarKey: String? = nil         // add
+    let streakDays: Int
+
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
@@ -86,8 +98,24 @@ private struct ProfileHeaderCard: View {
                     AvatarView(photoURL: photoURL, avatarKey: avatarKey, size: 56)  // ← use it
                     VStack(alignment: .leading, spacing: 4) {
                         Text(name).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                        Text("@\(username)").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.95))
                     }
                     Spacer()
+                    VStack(spacing: 2) {
+                            Text("\(streakDays)")
+                                .font(.title2.bold())
+                                .foregroundStyle(.white)
+
+                            Text("Streak 🔥")
+                                .font(.caption2)
+                                .foregroundStyle(.white.opacity(0.9))
+                        }
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.white.opacity(0.22))
+                        )
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 16)

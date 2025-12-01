@@ -70,6 +70,10 @@ private struct FriendRow: View {
                 Text("Friends since \(sinceString(row.since))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                Text("Streak: \(row.streaks) days🔥")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
             }
 
             Spacer()

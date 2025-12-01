@@ -52,44 +52,53 @@ final class MyFriendsController: ObservableObject {
         let ids = edges.map { $0.friendUid }
         do {
             let profiles = try await usersRepo.getMany(uids: ids)
+
             let rows: [FriendRowVM] = edges.compactMap { e in
+                let streakVal = e.streaks  // ← read streak from FriendLite
+
                 if let u = profiles[e.friendUid] {
                     return FriendRowVM(
                         uid: u.uid,
                         displayName: u.displayName.isEmpty ? "Friend" : u.displayName,
                         username: u.username.isEmpty ? "unknown" : u.username,
                         photoURL: u.photoURL,
-                        since: e.since
+                        since: e.since,
+                        streaks: streakVal           // ← ADD
                     )
                 } else {
-                    // Very rare: profile missing or blocked by rules
                     return FriendRowVM(
                         uid: e.friendUid,
                         displayName: "Friend",
                         username: "unknown",
                         photoURL: nil,
-                        since: e.since
+                        since: e.since,
+                        streaks: streakVal           // ← ADD
                     )
                 }
             }
+
             self.friends = rows.sorted { $0.since > $1.since }
         } catch {
-            // If the batched fetch fails (rules, etc.), try slow path: fetch each profile individually.
             await loadProfilesIndividually(for: edges)
         }
     }
 
+
     // Fallback: fetch each user one-by-one (slower but robust)
     private func loadProfilesIndividually(for edges: [FriendLite]) async {
         var rows: [FriendRowVM] = []
+
         for e in edges {
+            let streakVal = e.streaks   // ← ADD
+
             if let u = try? await usersRepo.get(uid: e.friendUid) {
                 rows.append(FriendRowVM(
                     uid: u.uid,
                     displayName: u.displayName.isEmpty ? "Friend" : u.displayName,
                     username: u.username.isEmpty ? "unknown" : u.username,
                     photoURL: u.photoURL,
-                    since: e.since
+                    since: e.since,
+                    streaks: streakVal         // ← ADD
                 ))
             } else {
                 rows.append(FriendRowVM(
@@ -97,10 +106,13 @@ final class MyFriendsController: ObservableObject {
                     displayName: "Friend",
                     username: "unknown",
                     photoURL: nil,
-                    since: e.since
+                    since: e.since,
+                    streaks: streakVal         // ← ADD
                 ))
             }
         }
+
         self.friends = rows.sorted { $0.since > $1.since }
     }
+
 }

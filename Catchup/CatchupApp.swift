@@ -16,6 +16,7 @@ struct CatchUpApp: App {
 
     init() {
         if FirebaseApp.app() == nil { FirebaseApp.configure() }
+        NotificationService.shared.configure()
     }
 
     var body: some Scene {
