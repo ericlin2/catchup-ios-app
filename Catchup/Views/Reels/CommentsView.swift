@@ -9,16 +9,16 @@ import SwiftUI
 
 struct CommentsView: View {
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject private var vm: CommentsController
+    @StateObject private var vm: CommentsController
 
-    // Default init: creates its own controller from an AnswerDoc
+    // Creates its own controller from an AnswerDoc
     init(answer: AnswerDoc) {
-        self.vm = CommentsController(answer: answer)
+        _vm = StateObject(wrappedValue: CommentsController(answer: answer))
     }
 
-    // New init: reuse an existing controller (for live count, etc.)
+    // Reuse an existing controller (for live count, etc.)
     init(controller: CommentsController) {
-        self.vm = controller
+        _vm = StateObject(wrappedValue: controller)
     }
 
     var body: some View {
