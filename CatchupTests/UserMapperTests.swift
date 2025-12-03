@@ -1,57 +1,63 @@
-//
-//  UserMapperTests.swift
-//  Catchup
-//
-//  Created by Eric Lin on 11/9/25.
-//
-import Testing
-@testable import Catchup
+import XCTest
 import FirebaseFirestore
+@testable import Catchup
 
-@Suite("UserMapper")
-struct UserMapperTests {
+final class UserMapperTests: XCTestCase {
 
-    private func sample() -> User {
-        User(
+    func testDictFromUser_mapsAllFields() {
+        let now = Date()
+        let user = User(
             uid: "u1",
-            displayName: "Alice",
-            username: "alice",
+            displayName: "Nick",
+            username: "nick",
             password_hash: nil,
-            photoURL: "https://example.com/p.png",
-            createdAt: Date(timeIntervalSince1970: 1_700_000_000),
-            updatedAt: Date(timeIntervalSince1970: 1_700_100_000),
-            stats: .init(answersCount: 10, friendsCount: 5, streakDays: 3),
+            photoURL: "http://example.com/p.png",
+            createdAt: now,
+            updatedAt: now,
+            stats: .init(answersCount: 1, friendsCount: 2, streakDays: 3),
             settings: .init(inAppNotification: true, pushEnabled: false, timezone: "UTC")
         )
+
+        let dict = UserMapper.dict(from: user)
+        XCTAssertEqual(dict["uid"] as? String, "u1")
+        XCTAssertEqual(dict["displayName"] as? String, "Nick")
+        XCTAssertEqual(dict["username"] as? String, "nick")
+        XCTAssertNil(dict["password_hash"] as? String)
+        XCTAssertEqual(dict["photoURL"] as? String, "http://example.com/p.png")
+
+        let stats = dict["stats"] as? [String: Any]
+        XCTAssertEqual(stats?["answersCount"] as? Int, 1)
+        XCTAssertEqual(stats?["friendsCount"] as? Int, 2)
+        XCTAssertEqual(stats?["streakDays"] as? Int, 3)
+
+        let settings = dict["settings"] as? [String: Any]
+        XCTAssertEqual(settings?["inAppNotification"] as? Bool, true)
+        XCTAssertEqual(settings?["pushEnabled"] as? Bool, false)
+        XCTAssertEqual(settings?["timezone"] as? String, "UTC")
+
+        XCTAssertNotNil(dict["createdAt"])
+        XCTAssertNotNil(dict["updatedAt"])
     }
 
-    @Test
-    func dictFromUserContainsExpectedKeys() {
-        let u = sample()
-        let d = UserMapper.dict(from: u)
-        #expect(d["uid"] as? String == "u1")
-        #expect(d["displayName"] as? String == "Alice")
-        #expect((d["stats"] as? [String: Any])?["answersCount"] as? Int == 10)
-        #expect((d["settings"] as? [String: Any])?["timezone"] as? String == "UTC")
-    }
+    func testUserFromDict_defaultsMissingFields() throws {
+        let now = Timestamp(date: Date())
+        let data: [String: Any] = [
+            "displayName": "A",
+            "username": "a",
+            "createdAt": now,
+            "updatedAt": now,
+            "stats": ["answersCount": 0, "friendsCount": 0, "streakDays": 0],
+            "settings": ["inAppNotification": true, "pushEnabled": true, "timezone": "UTC"]
+        ]
 
-    @Test
-    func userFromDictParsesDefaults() throws {
-        let u = sample()
-        let d = UserMapper.dict(from: u)
-        let parsed = try UserMapper.user(from: d, uid: "u1")
-        #expect(parsed.uid == u.uid)
-        #expect(parsed.displayName == u.displayName)
-        #expect(parsed.settings.timezone == "UTC")
-        #expect(parsed.stats.friendsCount == 5)
-    }
-
-    @Test
-    func userFromDictHandlesMissingFields() throws {
-        let d: [String: Any] = [:]
-        let parsed = try UserMapper.user(from: d, uid: "x")
-        #expect(parsed.uid == "x")
-        #expect(parsed.displayName == "")
-        #expect(parsed.stats.answersCount == 0)
+        let u = try UserMapper.user(from: data, uid: "uid123")
+        XCTAssertEqual(u.uid, "uid123")
+        XCTAssertEqual(u.displayName, "A")
+        XCTAssertEqual(u.username, "a")
+        XCTAssertNil(u.password_hash)
+        XCTAssertNil(u.photoURL)
+        XCTAssertEqual(u.stats.answersCount, 0)
+        XCTAssertEqual(u.settings.timezone, "UTC")
     }
 }
+

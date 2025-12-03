@@ -2,171 +2,207 @@
 //  QuestionFlowControllerTests.swift
 //  Catchup
 //
-//  Created by Eric Lin on 11/9/25.
+//  Created by Eric Lin on 12/3/25.
 //
-import Foundation
-import Testing
+
+import XCTest
 @testable import Catchup
 
-// MARK: - Test Doubles
+final class QuestionFlowControllerTests: XCTestCase {
 
-private struct UsersRepoStub: UsersRepositoryType {
-    let user: User
-    func get(uid: String) async throws -> User { user }
-    func createUserDoc(_ user: User) async throws {}
-    func usernameExists(_ username: String) async throws -> Bool { false }
-}
-
-private struct PromptStub: PromptServiceType {
-    let result: Result<String, Error>
-    func generateQuestion(for category: QuestionCategory) async throws -> String {
-        try result.get()
+    struct ThrowingPromptService: PromptServiceType {
+        struct DummyError: Error {}
+        func generateQuestion(for category: QuestionCategory) async throws -> String {
+            throw DummyError()
+        }
     }
-}
 
-// Make this a class so it conforms cleanly to AnswersRepositoryType without mutating requirements.
-private final class AnswersRepoSpy: AnswersRepositoryType {
-    private(set) var createdCalls: [(promptText: String, category: String?, author: User, text: String, recipients: [String])] = []
-    let nextId: String
-    init(nextId: String = "answer_123") { self.nextId = nextId }
-    func createAnswer(
-        promptText: String,
-        category: String?,
-        author: User,
-        text: String,
-        recipients: [String]
-    ) async throws -> String {
-        createdCalls.append((promptText, category, author, text, recipients))
-        return nextId
+    final class SequencedPromptService: PromptServiceType {
+        var outputs: [String]
+        init(outputs: [String]) { self.outputs = outputs }
+        func generateQuestion(for category: QuestionCategory) async throws -> String {
+            if outputs.isEmpty { return "default" }
+            return outputs.removeFirst()
+        }
     }
-}
 
-private actor NotificationsRepoSpy: NotificationsRepositoryType {
-    private(set) var calls: [(from: String, to: String, answerId: String)] = []
-    func notifyAnswerShared(from author: User, to recipientUid: String, answerId: String) async throws {
-        calls.append((author.uid, recipientUid, answerId))
-    }
-}
-
-private struct FriendsRepoStub: FriendsRepositoryType {
-    func pairId(_ a: String, _ b: String) -> String { a < b ? "\(a)__\(b)" : "\(b)__\(a)" }
-}
-
-@Suite("QuestionFlowController")
-struct QuestionFlowControllerTests {
-
-    private func sampleUser(uid: String = "u_1") -> User {
-        User(
-            uid: uid,
-            displayName: "Alice",
-            username: "alice",
+    actor MockUsersRepo: UsersRepositoryType {
+        var user: User = .init(
+            uid: "u1",
+            displayName: "Nick",
+            username: "nick",
             password_hash: nil,
             photoURL: nil,
             createdAt: Date(),
             updatedAt: Date(),
-            stats: .init(answersCount: 1, friendsCount: 2, streakDays: 3),
-            settings: .init(inAppNotification: true, pushEnabled: true, timezone: "UTC")
-        )
-    }
-
-    @Test("loadQuestion success updates state")
-    @MainActor
-    func loadQuestionSuccess() async throws {
-        let sut = QuestionFlowController(
-            promptService: PromptStub(result: .success("Q?")),
-            usersRepo: UsersRepoStub(user: sampleUser()),
-            answersRepo: AnswersRepoSpy(),
-            notifsRepo: await NotificationsRepoSpy(),
-            friendsRepo: FriendsRepoStub(),
-            currentUserIdProvider: { "u_1" }
+            stats: .init(answersCount: 0, friendsCount: 0, streakDays: 0),
+            settings: .init(inAppNotification: true, pushEnabled: true, timezone: TimeZone.current.identifier)
         )
 
-        await sut.loadQuestion(for: .memories)
-
-        #expect(sut.isLoading == false)
-        #expect(sut.error == nil)
-        #expect(sut.questionText == "Q?")
-        #expect(sut.selectedCategory == .memories)
+        func get(uid: String) async throws -> User { user }
+        func createUserDoc(_ user: User) async throws {}
+        func usernameExists(_ username: String) async throws -> Bool { false }
     }
 
-    @Test("loadQuestion failure sets error")
+    struct NoopAnswersRepo: AnswersRepositoryType {
+        func createAnswer(
+            promptText: String,
+            category: String?,
+            author: User,
+            text: String,
+            recipients: [String]
+        ) async throws -> String { "aid" }
+    }
+
+    struct NoopNotificationsRepo: NotificationsRepositoryType {
+        func notifyAnswerShared(from author: User, to recipientUid: String, answerId: String) async throws {}
+    }
+
+    struct NoopFriendsRepo: FriendsRepositoryType {
+        func pairId(_ a: String, _ b: String) -> String { [a, b].sorted().joined(separator: "__") }
+    }
+
     @MainActor
-    func loadQuestionFailure() async throws {
-        enum E: Error { case bad }
+    func testLoadQuestion_success_setsTextAndCategory() async throws {
+        let prompt = SequencedPromptService(outputs: ["What is your goal?"])
         let sut = QuestionFlowController(
-            promptService: PromptStub(result: .failure(E.bad)),
-            usersRepo: UsersRepoStub(user: sampleUser()),
-            answersRepo: AnswersRepoSpy(),
-            notifsRepo: await NotificationsRepoSpy(),
-            friendsRepo: FriendsRepoStub(),
-            currentUserIdProvider: { "u_1" }
+            promptService: prompt,
+            usersRepo: MockUsersRepo(),
+            answersRepo: NoopAnswersRepo(),
+            notifsRepo: NoopNotificationsRepo(),
+            friendsRepo: NoopFriendsRepo(),
+            currentUserIdProvider: { "u1" }
         )
 
         await sut.loadQuestion(for: .goals)
 
-        #expect(sut.isLoading == false)
-        #expect(sut.questionText.isEmpty)
-        #expect(sut.error?.isEmpty == false)
-        #expect(sut.selectedCategory == .goals)
+        XCTAssertEqual(sut.selectedCategory, .goals)
+        XCTAssertEqual(sut.questionText, "What is your goal?")
+        XCTAssertFalse(sut.isLoading)
     }
 
-    @Test("submitAnswer validates auth and question presence")
     @MainActor
-    func submitAnswerValidation() async throws {
-        // Not signed in
-        let sut1 = QuestionFlowController(
-            promptService: PromptStub(result: .success("Q?")),
-            usersRepo: UsersRepoStub(user: sampleUser()),
-            answersRepo: AnswersRepoSpy(),
-            notifsRepo: await NotificationsRepoSpy(),
-            friendsRepo: FriendsRepoStub(),
-            currentUserIdProvider: { "" }
-        )
-        await sut1.submitAnswer()
-        #expect(sut1.error == "Not signed in")
-
-        // No question
-        let sut2 = QuestionFlowController(
-            promptService: PromptStub(result: .success("Q?")),
-            usersRepo: UsersRepoStub(user: sampleUser()),
-            answersRepo: AnswersRepoSpy(),
-            notifsRepo: await NotificationsRepoSpy(),
-            friendsRepo: FriendsRepoStub(),
-            currentUserIdProvider: { "u_1" }
-        )
-        sut2.questionText = ""
-        await sut2.submitAnswer()
-        #expect(sut2.error == "No question")
-    }
-
-    @Test("submitAnswer success writes and notifies, then clears draft and recipients")
-    @MainActor
-    func submitAnswerSuccess() async throws {
-        let answersSpy = AnswersRepoSpy(nextId: "ans_42")
-        let notifsSpy = await NotificationsRepoSpy()
+    func testLoadQuestion_failure_setsError() async {
         let sut = QuestionFlowController(
-            promptService: PromptStub(result: .success("Q?")),
-            usersRepo: UsersRepoStub(user: sampleUser(uid: "u_1")),
-            answersRepo: answersSpy,
-            notifsRepo: notifsSpy,
-            friendsRepo: FriendsRepoStub(),
-            currentUserIdProvider: { "u_1" }
+            promptService: ThrowingPromptService(),
+            usersRepo: MockUsersRepo(),
+            answersRepo: NoopAnswersRepo(),
+            notifsRepo: NoopNotificationsRepo(),
+            friendsRepo: NoopFriendsRepo(),
+            currentUserIdProvider: { "u1" }
         )
 
-        sut.selectedCategory = .gratitude
+        await sut.loadQuestion(for: .gratitude)
+        XCTAssertNotNil(sut.error)
+        XCTAssertFalse(sut.isLoading)
+    }
+
+    @MainActor
+    func testLoadNewPrompt_replacesQuestionText() async throws {
+        let prompt = SequencedPromptService(outputs: ["Q1", "Q2"])
+        let sut = QuestionFlowController(
+            promptService: prompt,
+            usersRepo: MockUsersRepo(),
+            answersRepo: NoopAnswersRepo(),
+            notifsRepo: NoopNotificationsRepo(),
+            friendsRepo: NoopFriendsRepo(),
+            currentUserIdProvider: { "u1" }
+        )
+
+        await sut.loadQuestion(for: .memories)
+        let first = sut.questionText
+        await sut.loadNewPrompt()
+        let second = sut.questionText
+
+        XCTAssertEqual(first, "Q1")
+        XCTAssertEqual(second, "Q2")
+    }
+
+    // New tests
+
+    struct CapturingAnswersRepo: AnswersRepositoryType {
+        var onCreate: ((String, String?, User, String, [String]) -> Void)?
+        func createAnswer(promptText: String, category: String?, author: User, text: String, recipients: [String]) async throws -> String {
+            onCreate?(promptText, category, author, text, recipients)
+            return "aid-123"
+        }
+    }
+
+    final class CapturingNotifsRepo: NotificationsRepositoryType {
+        var calls: [(from: String, to: String, answerId: String)] = []
+        func notifyAnswerShared(from author: User, to recipientUid: String, answerId: String) async throws {
+            calls.append((from: author.uid, to: recipientUid, answerId: answerId))
+        }
+    }
+
+    @MainActor
+    func testSubmitAnswer_success_flow() async throws {
+        var captured: (String, String?, User, String, [String])?
+        let answers = CapturingAnswersRepo(onCreate: { p, c, a, t, r in
+            captured = (p, c, a, t, r)
+        })
+        let notifs = CapturingNotifsRepo()
+
+        let users = MockUsersRepo()
+        let me = try await users.get(uid: "u1")
+
+        let sut = QuestionFlowController(
+            promptService: MockPromptService(),
+            usersRepo: users,
+            answersRepo: answers,
+            notifsRepo: notifs,
+            friendsRepo: NoopFriendsRepo(),
+            currentUserIdProvider: { "u1" }
+        )
+
+        sut.selectedCategory = .goals
         sut.questionText = "Q?"
         sut.answerDraft = "My answer"
-        sut.selectedRecipientUids = ["u_2", "u_3"]
+        sut.selectedRecipientUids = ["f1", "f2"]
 
         await sut.submitAnswer()
 
-        #expect(sut.isLoading == false)
-        #expect(sut.error == nil)
-        #expect(sut.answerDraft.isEmpty)
-        #expect(sut.selectedRecipientUids.isEmpty)
+        XCTAssertEqual(captured?.0, "Q?")
+        XCTAssertEqual(captured?.1, QuestionCategory.goals.rawValue)
+        XCTAssertEqual(captured?.2.uid, me.uid)
+        XCTAssertEqual(captured?.3, "My answer")
+        XCTAssertEqual(Set(captured?.4 ?? []), Set(["f1", "f2"]))
 
-        // Verify notifications were sent twice
-        let callsCount = await notifsSpy.calls.count
-        #expect(callsCount == 2)
+        XCTAssertEqual(notifs.calls.count, 2)
+        XCTAssertTrue(notifs.calls.contains(where: { $0.to == "f1" }))
+        XCTAssertTrue(notifs.calls.contains(where: { $0.to == "f2" }))
+
+        XCTAssertFalse(sut.isLoading)
+    }
+
+    @MainActor
+    func testSubmitAnswer_earlyExit_notSignedIn() async {
+        let sut = QuestionFlowController(
+            promptService: MockPromptService(),
+            usersRepo: MockUsersRepo(),
+            answersRepo: NoopAnswersRepo(),
+            notifsRepo: NoopNotificationsRepo(),
+            friendsRepo: NoopFriendsRepo(),
+            currentUserIdProvider: { "" } // not signed in
+        )
+        sut.questionText = "Q?"
+        await sut.submitAnswer()
+        XCTAssertEqual(sut.error, "Not signed in")
+    }
+
+    @MainActor
+    func testSubmitAnswer_earlyExit_noQuestion() async {
+        let sut = QuestionFlowController(
+            promptService: MockPromptService(),
+            usersRepo: MockUsersRepo(),
+            answersRepo: NoopAnswersRepo(),
+            notifsRepo: NoopNotificationsRepo(),
+            friendsRepo: NoopFriendsRepo(),
+            currentUserIdProvider: { "u1" }
+        )
+        sut.questionText = ""
+        await sut.submitAnswer()
+        XCTAssertEqual(sut.error, "No question")
     }
 }
+

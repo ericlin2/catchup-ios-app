@@ -2,19 +2,25 @@
 //  QuestionCategoryTests.swift
 //  Catchup
 //
-//  Created by Eric Lin on 11/9/25.
+//  Created by Eric Lin on 12/3/25.
 //
-import Testing
+
+
+import XCTest
 @testable import Catchup
 
-@Suite("QuestionCategory")
-struct QuestionCategoryTests {
-    @Test
-    func allCasesNonEmptyAndSystemPromptNonEmpty() {
-        #expect(QuestionCategory.allCases.isEmpty == false)
-        for cat in QuestionCategory.allCases {
-            #expect(cat.id == cat.rawValue)
-            #expect(cat.systemPrompt.isEmpty == false)
+final class QuestionCategoryTests: XCTestCase {
+
+    func testIdEqualsRawValue() {
+        for c in QuestionCategory.allCases {
+            XCTAssertEqual(c.id, c.rawValue)
+        }
+    }
+
+    func testSystemPromptNonEmpty() {
+        for c in QuestionCategory.allCases {
+            XCTAssertFalse(c.systemPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 }
+
