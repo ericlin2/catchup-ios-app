@@ -10,9 +10,12 @@ import FirebaseFirestore
 
 final class StreakService {
     static let shared = StreakService()
-    private let db = Firestore.firestore()
+    private let db: Firestore
 
-    private init() {}
+    // Keep default behavior for app, allow DI for tests
+    init(db: Firestore = Firestore.firestore()) {
+        self.db = db
+    }
 
     // MARK: - App-wide streak
 
@@ -133,3 +136,4 @@ final class StreakService {
         }
     }
 }
+

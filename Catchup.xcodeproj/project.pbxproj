@@ -23,8 +23,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		69E82FD02EC6C31F005D14D0 /* CatchupTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CatchupTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		B5E154AB2EB2961800BABDDA /* Catchup.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Catchup.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		69E82FD02EC6C31F005D14D0 /* CatchupTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; name = CatchupTests.xctest; path = "/Users/tewdylin/Documents/F25/67-443/catchup/build/Debug-iphoneos/Catchup.app/PlugIns/CatchupTests.xctest"; sourceTree = "<absolute>"; };
+		B5E154AB2EB2961800BABDDA /* Catchup.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = Catchup.app; path = "/Users/tewdylin/Documents/F25/67-443/catchup/build/Debug-iphoneos/Catchup.app"; sourceTree = "<absolute>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -66,17 +66,7 @@
 			children = (
 				B5E154AD2EB2961800BABDDA /* Catchup */,
 				69E82FD12EC6C31F005D14D0 /* CatchupTests */,
-				B5E154AC2EB2961800BABDDA /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		B5E154AC2EB2961800BABDDA /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				B5E154AB2EB2961800BABDDA /* Catchup.app */,
-				69E82FD02EC6C31F005D14D0 /* CatchupTests.xctest */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -142,6 +132,7 @@
 				TargetAttributes = {
 					69E82FCF2EC6C31F005D14D0 = {
 						CreatedOnToolsVersion = 26.1.1;
+						LastSwiftMigration = 2610;
 						TestTargetID = B5E154AA2EB2961800BABDDA;
 					};
 					B5E154AA2EB2961800BABDDA = {
@@ -162,7 +153,7 @@
 				B5E154B92EB2974800BABDDA /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = B5E154AC2EB2961800BABDDA /* Products */;
+			productRefGroup = B5E154A22EB2961800BABDDA;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -219,6 +210,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -229,6 +221,8 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = "";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -240,6 +234,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -250,6 +245,7 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = "";
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

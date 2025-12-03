@@ -2,19 +2,21 @@
 //  PromptServiceTests.swift
 //  Catchup
 //
-//  Created by Eric Lin on 11/9/25.
+//  Created by Eric Lin on 12/3/25.
 //
-import Testing
+
+
+import XCTest
 @testable import Catchup
 
-@Suite("MockPromptService")
-struct PromptServiceTests {
-    @Test
-    func returnsExpectedStringsPerCategory() async throws {
+final class PromptServiceTests: XCTestCase {
+
+    func testMockPromptServiceReturnsNonEmpty() async throws {
         let svc = MockPromptService()
-        for cat in QuestionCategory.allCases {
-            let q = try await svc.generateQuestion(for: cat)
-            #expect(q.isEmpty == false, "Mock should return a non-empty question for \(cat.rawValue)")
+        for c in QuestionCategory.allCases {
+            let q = try await svc.generateQuestion(for: c)
+            XCTAssertFalse(q.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 }
+

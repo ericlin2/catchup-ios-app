@@ -10,7 +10,7 @@ import FirebaseAuth
 import Combine
 
 @MainActor
-final class MyFriendsController: ObservableObject {
+class MyFriendsController: ObservableObject {
     @Published var friends: [FriendRowVM] = []
     @Published var isLoading = false
 
@@ -48,7 +48,7 @@ final class MyFriendsController: ObservableObject {
 
     // MARK: - Helpers
 
-    private func loadProfiles(for edges: [FriendLite]) async {
+    func loadProfiles(for edges: [FriendLite]) async {
         let ids = edges.map { $0.friendUid }
         do {
             let profiles = try await usersRepo.getMany(uids: ids)
@@ -85,7 +85,7 @@ final class MyFriendsController: ObservableObject {
 
 
     // Fallback: fetch each user one-by-one (slower but robust)
-    private func loadProfilesIndividually(for edges: [FriendLite]) async {
+    func loadProfilesIndividually(for edges: [FriendLite]) async {
         var rows: [FriendRowVM] = []
 
         for e in edges {
