@@ -24,11 +24,19 @@ final class AuthController: ObservableObject {
         guard !displayName.isEmpty, !username.isEmpty else { errorMessage = "Fill all fields."; return }
         isBusy = true; defer { isBusy = false }
         do {
+            let result = try await service.auth.createUser(withEmail: email, password: password)
+            let user = result.user
+
+            // Check username availability after auth
             if try await usersRepo.usernameExists(username) {
+                // Attempt to clean up the just-created auth user
+                do {
+                    try await user.delete()
+                } catch {
+                }
                 errorMessage = "Username already taken."
                 return
             }
-            let result = try await service.auth.createUser(withEmail: email, password: password)
             let uid = result.user.uid
             let now = Date()
             let userDoc = User(
