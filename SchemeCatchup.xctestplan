@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "DC6888A8-637B-4906-9F6F-953BAC09CC67",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Catchup.xcodeproj",
+        "identifier" : "69E82FCF2EC6C31F005D14D0",
+        "name" : "CatchupTests"
+      }
+    }
+  ],
+  "version" : 1
+}
