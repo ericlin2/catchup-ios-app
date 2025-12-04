@@ -26,6 +26,7 @@
 		B52477572EE1F5FD00F1F9A2 /* SchemeCatchup.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = file; name = SchemeCatchup.xctestplan; path = CatchupTests/SchemeCatchup.xctestplan; sourceTree = "<group>"; };
 		B79CAF922EE0A0F1005E83DF /* Catchup.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Catchup.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B79CAF932EE0A0F1005E83DF /* CatchupTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CatchupTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B79CB0312EE1F5BF005E83DF /* SchemeCatchup.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = SchemeCatchup.xctestplan; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -65,6 +66,7 @@
 		B5E154A22EB2961800BABDDA = {
 			isa = PBXGroup;
 			children = (
+				B79CB0312EE1F5BF005E83DF /* SchemeCatchup.xctestplan */,
 				B5E154AD2EB2961800BABDDA /* Catchup */,
 				69E82FD12EC6C31F005D14D0 /* CatchupTests */,
 				B79CAF922EE0A0F1005E83DF /* Catchup.app */,
