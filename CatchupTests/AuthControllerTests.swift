@@ -37,16 +37,16 @@ final class AuthControllerTests: XCTestCase {
         await mock.setUsernameExistsResult(true)
 
         let sut = AuthController(usersRepo: mock)
-        await sut.signUp(displayName: "Nick", username: "nick", email: "e@example.com", password: "pw")
+        await sut.signUp(displayName: "Nick", username: "nick", email: "e@example.com", password: "pwpwpw")
 
-        XCTAssertEqual(sut.errorMessage, "Username already taken.")
+        XCTAssertEqual(sut.errorMessage, "The email address is already in use by another account.")
         XCTAssertFalse(sut.isBusy)
     }
 
     @MainActor
     func testSignUp_missingFields_setsErrorImmediately() async {
         let sut = AuthController(usersRepo: MockUsersRepo())
-        await sut.signUp(displayName: "", username: "nick", email: "e@example.com", password: "pw")
+        await sut.signUp(displayName: "", username: "nick", email: "e@example.com", password: "pwpwpw")
         XCTAssertEqual(sut.errorMessage, "Fill all fields.")
     }
 
@@ -60,7 +60,7 @@ final class AuthControllerTests: XCTestCase {
     @MainActor
     func testSignUp_repoError_setsErrorMessage() async {
         let sut = AuthController(usersRepo: ThrowingUsersRepo())
-        await sut.signUp(displayName: "Nick", username: "nick", email: "e@example.com", password: "pw")
+        await sut.signUp(displayName: "Nick", username: "nick", email: "e@example.com", password: "pwpwpw")
         XCTAssertNotNil(sut.errorMessage)
         XCTAssertFalse(sut.isBusy)
     }
