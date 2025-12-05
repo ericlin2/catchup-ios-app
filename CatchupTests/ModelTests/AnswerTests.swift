@@ -373,4 +373,95 @@ final class AnswersRepositoryTests: XCTestCase {
 
         XCTAssertFalse(reactions.isEmpty, "Reactions stream should include the added reaction")
     }
+    func testAnswer_idMatchesAnswerId() {
+            let date = Date(timeIntervalSince1970: 1_700_000_000)
+            let answer = Answer(
+                answerId: "ans_123",
+                promptId: "prompt_1",
+                promptText: "What made you smile today?",
+                authorUid: "author_1",
+                name: "Nick",
+                photoURL: "http://example.com/p.png",
+                text: "Seeing my friends.",
+                createdAt: date,
+                recipients: ["u1", "u2"]
+            )
+
+            XCTAssertEqual(answer.id, "ans_123")
+            XCTAssertEqual(answer.answerId, "ans_123")
+            XCTAssertEqual(answer.promptId, "prompt_1")
+            XCTAssertEqual(answer.promptText, "What made you smile today?")
+            XCTAssertEqual(answer.authorUid, "author_1")
+            XCTAssertEqual(answer.name, "Nick")
+            XCTAssertEqual(answer.photoURL, "http://example.com/p.png")
+            XCTAssertEqual(answer.text, "Seeing my friends.")
+            XCTAssertEqual(answer.createdAt, date)
+            XCTAssertEqual(answer.recipients, ["u1", "u2"])
+        }
+
+        func testAnswerMapper_toDictMapsAllFields() {
+            let createdAt = Date(timeIntervalSince1970: 1_700_000_123)
+            let answer = Answer(
+                answerId: "ans_456",
+                promptId: "prompt_2",
+                promptText: "What are you grateful for?",
+                authorUid: "author_2",
+                name: "Alice",
+                photoURL: "http://example.com/avatar.png",
+                text: "Family and friends.",
+                createdAt: createdAt,
+                recipients: ["r1", "r2", "r3"]
+            )
+
+            let dict = AnswerMapper.toDict(answer)
+
+            XCTAssertEqual(dict["promptId"] as? String, "prompt_2")
+            XCTAssertEqual(dict["promptText"] as? String, "What are you grateful for?")
+            XCTAssertEqual(dict["authorUid"] as? String, "author_2")
+            XCTAssertEqual(dict["name"] as? String, "Alice")
+            XCTAssertEqual(dict["photoURL"] as? String, "http://example.com/avatar.png")
+            XCTAssertEqual(dict["text"] as? String, "Family and friends.")
+
+            // createdAt should be a Firestore Timestamp with the same date
+            let ts = dict["createdAt"] as? Timestamp
+            XCTAssertNotNil(ts)
+            XCTAssertEqual(ts?.dateValue(), createdAt)
+
+            // recipients should round-trip exactly
+            let rec = dict["recipients"] as? [String]
+            XCTAssertEqual(rec, ["r1", "r2", "r3"])
+
+            // media sub-dictionary: imageURL and audioURL as NSNull
+            let media = dict["media"] as? [String: Any]
+            XCTAssertNotNil(media)
+            XCTAssertTrue(media?["imageURL"] is NSNull)
+            XCTAssertTrue(media?["audioURL"] is NSNull)
+
+            // reaction sub-dictionary: type, createdAt, updatedAt all NSNull
+            let reaction = dict["reaction"] as? [String: Any]
+            XCTAssertNotNil(reaction)
+            XCTAssertTrue(reaction?["type"] is NSNull)
+            XCTAssertTrue(reaction?["createdAt"] is NSNull)
+            XCTAssertTrue(reaction?["updatedAt"] is NSNull)
+        }
+
+        func testAnswerMapper_toDictHandlesNilPhotoURL() {
+            let answer = Answer(
+                answerId: "ans_nil_photo",
+                promptId: "prompt_3",
+                promptText: "Test nil photo",
+                authorUid: "author_3",
+                name: "NoPhoto",
+                photoURL: nil,
+                text: "Text",
+                createdAt: Date(),
+                recipients: []
+            )
+
+            let dict = AnswerMapper.toDict(answer)
+
+            // photoURL is stored via `as Any`, so the key should exist but be nil
+            XCTAssertTrue(dict.keys.contains("photoURL"))
+            XCTAssertNil(dict["photoURL"] as? String)
+        }
 }
