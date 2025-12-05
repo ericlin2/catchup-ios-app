@@ -144,7 +144,7 @@ private struct AnswerSharedRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     let fromName = (notification.data["fromName"] as? String) ?? "Someone"
                     let fromUser = (notification.data["fromUsername"] as? String) ?? "unknown"
-                    Text("\(fromName) answered your question")
+                    Text("\(fromName) answered a question!")
                         .font(.subheadline.weight(.semibold))
                     Text("@\(fromUser)")
                         .font(.caption)
