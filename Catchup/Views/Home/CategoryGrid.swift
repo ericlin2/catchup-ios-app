@@ -13,7 +13,7 @@ struct CategoryGrid: View {
         .init(category: .memories,
               title: "Memories",
               subtitle: "Talk about your favorite times!",
-              color: Color(asset: "CU.Indigo", fallback: .indigo),
+              color: Color(asset: "CU.indigo", fallback: .indigo),
               icon: "sparkles"),
         .init(category: .relationships,
               title: "Relationships",
