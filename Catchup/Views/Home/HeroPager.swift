@@ -11,7 +11,7 @@ private func heroColorForCategory(_ category: String?) -> Color {
     case let c? where c.contains("self reflection"):
         return Color("CU.Orange")
     case let c? where c.contains("memories"):
-        return Color("CU.Indigo")
+        return Color("CU.indigo")
     case let c? where c.contains("relationships"):
         return Color("CU.Pink")
     case let c? where c.contains("would you rather"):

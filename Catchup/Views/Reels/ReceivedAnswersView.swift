@@ -17,7 +17,7 @@ private func colorForCategory(_ category: String?) -> Color {
     case let c? where c.contains("self reflection"):
         base = Color("CU.Orange")
     case let c? where c.contains("memories"):
-        base = Color("CU.Indigo")
+        base = Color("CU.indigo")
     case let c? where c.contains("relationships"):
         base = Color("CU.Pink")
     case let c? where c.contains("would you rather"):
