@@ -37,8 +37,18 @@ The app adds value to its target audience by:
 
 - Supporting connection even when friends and families live far apart or have conflicting schedules
 
-### 4. Are there opportunities growth/further development?
-There are several features that we did not get the chance to implment and serveral monetization strategy that Catchup could grow to increase engagement and long-term value for users. Some potential next steps include:
+### 4. Are there opportunities growth/further development? (Future Implementations)
+There are several features that we did not get the chance to implment and serveral monetization strategy that Catchup could grow to increase engagement and long-term value for users. Some features that we didn't get to within the scope of the course are:
+
+- Mini Social Games:
+Simple, low-stakes activities like “Guess whose answer this is”, “Two truths and a lie”, or “Today’s challenge” could make the platform more playful while still encouraging reflection and connection.
+
+- Richer Media Sharing (Photos, Songs, Memories):
+Allowing users to attach photos, voice notes, or favorite songs (linked with spotify) to their answers would give them more creative ways to express themselves and share meaningful context.
+
+- Email Verification & Password Reset: Email verification and password reset would make our user flow more complete. However, email verification is turned off for the ease of user creation for now. Password reset was out of scope of our current implementation, but it should be implemented for the full version if this app were to be publicly released. 
+
+Some potential next steps for growth and monetiziation include:
 
 - Year-End Review:
 A personalized recap that highlights users’ most meaningful answers, shared moments with friends, and streak milestones (similar to Spotify Wrapped). This feature could reinforce reflection and provide a sense of progress over the year.
@@ -49,34 +59,25 @@ A tailored experience for close partners or best friends, offering prompts focus
 - Paid Subscriptions & Streak Renewal:
 Premium options such as renewing missed streaks, unlocking advanced categories, or accessing extra “deep dive” prompts could provide both user value and a sustainable monetization model (similar to Snapchat).
 
-- Mini Social Games:
-Simple, low-stakes activities like “Guess whose answer this is”, “Two truths and a lie”, or “Today’s challenge” could make the platform more playful while still encouraging reflection and connection.
-
-- Richer Media Sharing (Photos, Songs, Memories):
-Allowing users to attach photos, voice notes, or favorite songs to their answers would give them more creative ways to express themselves and share meaningful context.
-
-
-
-
 ---
-# ✨ Features (Design)
-### 🧠 Daily Deep Questions  
+# ✨ Features Highlight (Design)
+### Daily Deep Questions  
 - Automatic daily question push notifications (at 9AM)
-- Beautiful feed of answers from friends & sent answers
+- Feed of answers from friends & sent answers
 - Rich question categories (Self-Reflection, Relationships, Gratitude, etc.)
 
-### 💬 Answers & Reactions  
+### Answers & Reactions  
 - Send answer by selection which friends can see your answer (they will also see each other reactions and comments)
-- Real-time emoji reactions powered by Firestore  
-- Vertical Reels-style answer browsing
+- Real-time emoji reactions visible to all recipients 
+- Vertical reels-style answer browsing
 - Comments that are visible to all friends that recieved the answer
 
-### 👥 Friends & Streaks
+### Friends & Streaks
 - Add friends via username search  
 - App-wide streak (each user has a streak when they answer a question each day)
 - Friend streak (each user has a streak with each of their friend that increments when one of the friend answers for each day)
 
-### 🔔 Push Notifications  
+### Push Notifications  
 - Local notifications for:  
   - Friend requests
   - New answers received
@@ -87,7 +88,7 @@ Allowing users to attach photos, voice notes, or favorite songs to their answers
 ---
 
 # 🔧 Technical
-## 📁 Project Structure  
+## Project Structure  
 **Catchup**
 
 - **Controllers** → Handle state + business logic (using reactive programming)
@@ -105,7 +106,12 @@ Allowing users to attach photos, voice notes, or favorite songs to their answers
 - **ServiceTests** → Test the services logic to their expected behavior
 
 ## Firebase & API
-This app relies on using FireStore, FirebaseAuth, and FirebaseStorage to handle storing information for the app. The Auth handles login and registering user with their email (no email verification is enabled for ease of creating new users). FirebaseStorage is used to store profile pictures for the users. Apart from this, the app can interact with an external LLM API service to create new prompts for the users each day at 9am as the push notification is intended to remind (but this feature is disabled for now and replaced with a large question bank instead).
+This app relies on using FireStore, FirebaseAuth, and FirebaseStorage to handle storing information for the app. The Auth handles login and registering user with their email (no email verification is enabled for ease of creating new users). FirebaseStorage is used to store profile pictures for the users.
+
+### Question Bank Design Decision
+Originally, we planned to have the questions be fetched via an API call to our LLM implementation linked here: [GitHub](https://github.com/intchrkl/67443-mobile-app-dev). This would go well with the flow of the app as the API can fetch for a new question that goes live at 9AM everyday along with the push notification.
+
+However, we decided not to move on with this as the API call is very ineffective in which it often gives duplicated question, and the cost of the API call would go up everytime if we were to give a list of existing questions. Thus, we decide to prefetch a large question bank (generated via LLM) into our firebase and use that as our questions bank for the users. We decided repeating questions once in a while is acceptable since new users may want to answer questions that have already been used.
 
 ## Testing
 In order to run the tests, make sure to follow the following procedure to ensure that test suites run properly. If there is any problems, please contact the team members.
