@@ -191,5 +191,5 @@ The app is divided into homepage, sent answer page, received answer page, and pr
 	- The 9AM notification is sent out everyday. The 9PM notification is canceled if the user has already answered for the day.
 	- This can be seen through the "App Settings" tab on the profile section which is kept for bebugging purpose for the grader to see that push notification logic works. 
 	- The notifcation is scheduled everytime a user logs in to their account. Thus, answering for the day, logging out, and logging back in will reset the 9PM notification again.
-![noti](Images/noti9am.png)
-![noti](Images/noti9pm.png)
+![noti](Images/noti9am.PNG)
+![noti](Images/noti9pm.PNG)
