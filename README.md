@@ -114,27 +114,27 @@ In order to run the tests, make sure to follow the following procedure to ensure
 
 **To run the tests**, navigate to the xcode bar on the top left. Click **Product->Tests**. The tests should run which can be view on the test page.
 
-![Test page](images/test_view.png)
+![Test page](Images/test_view.png)
 
 **To see coverage**, navigate to the report navigator bar, and click on the coverage of the latest test run.
 
-![cov](images/test_cov.png)
+![cov](Images/test_cov.png)
 
 **If the testing did not work**, follow the following steps:
 
 1. Make sure that SchemeCatchup.xctestplan exists in the CatchupTests folder. If it does not, follow the 2nd step and use the plus button to create a new scheme (plus button is in the bottom left of the test plan section in the photo)
 2. Navigate to Product -> Scheme -> Edit Scheme and you should see the SchemeCatchup set up like the following picture 
-![Scheme image](images/scheme.png)
+![Scheme image](Images/scheme.png)
 3. Click on SchemeCatchup and make sure it is targeting the tests. If not, click on choose target (top right) and there should be "CatchupTests" that should be selected. 
-![Scheme setup](images/target.png)
+![Scheme setup](Images/target.png)
 
 ##Test Coverage explanation (IMPORTANT)
 
 Below are the screenshots of the test coverage and testing ran on our machine:
 
-![Test ran](images/test_ran.png)
-![Test cov1](images/test_cov1.png)
-![Test cov2](images/test_cov2.png)
+![Test ran](Images/test_ran.png)
+![Test cov1](Images/test_cov1.png)
+![Test cov2](Images/test_cov2.png)
 
 As observed from the above image, we can see that most of the files that are not view files have around 80%+ test coverage. However, there are a few notable exceptions that we can't fully test with the current testing setup.
 
@@ -191,5 +191,5 @@ The app is divided into homepage, sent answer page, received answer page, and pr
 	- The 9AM notification is sent out everyday. The 9PM notification is canceled if the user has already answered for the day.
 	- This can be seen through the "App Settings" tab on the profile section which is kept for bebugging purpose for the grader to see that push notification logic works. 
 	- The notifcation is scheduled everytime a user logs in to their account. Thus, answering for the day, logging out, and logging back in will reset the 9PM notification again.
-![noti](images/noti9am.png)
-![noti](images/noti9pm.png)
+![noti](Images/noti9am.png)
+![noti](Images/noti9pm.png)
