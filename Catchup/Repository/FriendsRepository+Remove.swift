@@ -5,11 +5,10 @@
 //  Created by Intat Tochirakul on 8/11/2568 BE.
 //
 
-// Repository/FriendsRepository+Remove.swift
 import FirebaseFirestore
 
 extension FriendsRepository {
-    /// Remove friendship edges for both users and mark composite friendship as "removed".
+    // Remove friendship edges for both users and mark composite friendship as "removed".
     func removeFriendship(between a: String, and b: String) async throws {
         let pid = pairId(a, b)
         let db = Firestore.firestore()

@@ -8,7 +8,7 @@
 import Foundation
 
 enum StreakDate {
-    /// Day key like "2025-10-30" in the given timezone
+    // Day key like "2025-10-30" in the given timezone
     static func dayKey(for date: Date = Date(), tzId: String) -> String {
         let tz = TimeZone(identifier: tzId) ?? .current
         var cal = Calendar(identifier: .gregorian)
@@ -38,7 +38,7 @@ enum StreakDate {
         return df.date(from: key)
     }
 
-    /// Returns (newStreak, newLastDateKey). Idempotent for multiple answers in same day.
+    // Returns (newStreak, newLastDateKey). Idempotent for multiple answers in same day.
     static func updatedStreak(oldStreak: Int,
                               lastDateKey: String?,
                               todayKey: String,

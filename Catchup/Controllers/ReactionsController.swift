@@ -11,8 +11,8 @@ import Combine
 
 @MainActor
 final class ReactionsController: ObservableObject {
-    @Published var counts: [String: Int] = [:]        // emoji -> total count
-    @Published var userReactions: Set<String> = []    // emojis current user has used
+    @Published var counts: [String: Int] = [:]
+    @Published var userReactions: Set<String> = []
 
     private let answer: AnswerDoc
     private let repo = AnswersRepository()
@@ -46,9 +46,7 @@ final class ReactionsController: ObservableObject {
                         self.userReactions = mySet
                     }
                 }
-            } catch {
-                // Optional: handle error
-            }
+            } catch {}
         }
     }
 
@@ -65,8 +63,6 @@ final class ReactionsController: ObservableObject {
                 emoji: emoji,
                 userUid: currentUid
             )
-        } catch {
-            // Optional: handle error
-        }
+        } catch {}
     }
 }

@@ -11,7 +11,7 @@ protocol PromptServiceType {
     func generateQuestion(for category: QuestionCategory) async throws -> String
 }
 
-/// MVP: mock first so you can ship UI now
+// UNUSED OLD Prompt service (kept in case things break)
 struct MockPromptService: PromptServiceType {
     func generateQuestion(for category: QuestionCategory) async throws -> String {
         switch category {
@@ -25,12 +25,10 @@ struct MockPromptService: PromptServiceType {
     }
 }
 
-/// (Optional) Real OpenAI implementation placeholder
-/// Replace YOUR_OPENAI_KEY and endpoint/body as needed when you’re ready
+// UNUSED OPENAPI LINK TO API
 struct OpenAIPromptService: PromptServiceType {
     let apiKey: String
     func generateQuestion(for category: QuestionCategory) async throws -> String {
-        // TODO: Implement with URLSession to OpenAI Chat Completions.
         // Return a single-sentence question.
         throw NSError(domain: "OpenAI", code: -1,
                       userInfo: [NSLocalizedDescriptionKey: "Not implemented. Using MockPromptService for now."])

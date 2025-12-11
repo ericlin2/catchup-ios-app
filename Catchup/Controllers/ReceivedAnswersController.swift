@@ -12,7 +12,6 @@ import Combine
 struct AnswerReelVM: Identifiable {
     var id: String { answer.id }
     let answer: AnswerDoc
-    // Optional: add username/photo fallbacks later if needed
 }
 
 @MainActor
@@ -34,12 +33,12 @@ final class ReceivedAnswersController: ObservableObject {
                         self.items = docs.map { AnswerReelVM(answer: $0) }
                     }
                 }
-            } catch {
-                // propagate error to UI if needed
-            }
+            } catch {}
         }
     }
 
-    func stop() { streamTask?.cancel(); streamTask = nil }
+    func stop() {
+        streamTask?.cancel(); streamTask = nil
+    }
 }
 

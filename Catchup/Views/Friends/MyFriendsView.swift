@@ -32,7 +32,6 @@ struct MyFriendsView: View {
                             Task { await vm.remove(friend: row) }
                         },
                         onOpen: {
-                            // TODO: navigate to friend's profile if you add one
                         }
                     )
                 }
@@ -87,7 +86,6 @@ private struct FriendRow: View {
                 Label("Remove Friend", systemImage: "trash")
             }
 
-            // Optional quick actions:
             Button {
                 UIPasteboard.general.string = "@\(row.username)"
             } label: {

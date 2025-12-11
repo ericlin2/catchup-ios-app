@@ -7,13 +7,13 @@
 
 import FirebaseFirestore
 
+//Fetch user in batch for friend list
 extension UsersRepository {
     func getMany(uids: [String]) async throws -> [String: User] {
         let db = Firestore.firestore()
         guard !uids.isEmpty else { return [:] }
         var out: [String: User] = [:]
 
-        // Firestore "in" queries allow up to 10 items; chunk if needed
         let chunks = stride(from: 0, to: uids.count, by: 10)
             .map { Array(uids[$0..<min($0+10, uids.count)]) }
 

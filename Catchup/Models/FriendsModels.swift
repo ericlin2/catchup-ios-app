@@ -5,7 +5,6 @@
 //  Created by Nick Jitjang on 10/29/25.
 //
 
-// Model/FriendsModels.swift
 import Foundation
 
 struct FriendLite: Identifiable {

@@ -36,7 +36,6 @@ final class SessionController: ObservableObject {
     }
 
     private func attachUserListener(for uid: String?) {
-        // clean up previous
         userListener?.remove()
         user = nil
         guard let uid else { return }
@@ -46,9 +45,10 @@ final class SessionController: ObservableObject {
                 guard let self = self else { return }
                 guard err == nil, let snap, let data = snap.data() else { return }
                 if let u = try? UserMapper.user(from: data, uid: snap.documentID) {
-                    self.user = u              // <- publishes updates to views immediately
+                    self.user = u
                 }
                 
+                //add push notification when user logs in or update their user pfp
                 LocalPushCoordinator.shared.ensureDailySchedules(
                                     pushEnabled: true,
                                     inAppNotification: true
@@ -56,7 +56,6 @@ final class SessionController: ObservableObject {
             }
     }
 
-    /// Optional: call this after writes if you don't want a live listener (or as a belt-and-suspenders).
     func refreshNow() async {
         guard let uid = Auth.auth().currentUser?.uid else { return }
         if let u = try? await usersRepo.get(uid: uid) {

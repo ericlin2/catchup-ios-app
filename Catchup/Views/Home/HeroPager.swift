@@ -21,7 +21,7 @@ private func heroColorForCategory(_ category: String?) -> Color {
     case let c? where c.contains("gratitude"):
         return Color("CU.Yellow")
     default:
-        return Color.gray  // fallback if missing
+        return Color.gray
     }
 }
 

@@ -8,6 +8,9 @@
 import SwiftUI
 import PhotosUI
 
+
+//DEBUGGING FILE
+
 struct AccountSettingsView: View {
     @StateObject private var vm = AccountSettingsController()
     @EnvironmentObject var session: SessionController

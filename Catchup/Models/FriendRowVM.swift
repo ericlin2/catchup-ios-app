@@ -15,6 +15,6 @@ struct FriendRowVM: Identifiable {
     let username: String
     let photoURL: String?
     let since: Date
-    let streaks: Int        // new
+    let streaks: Int
 }
 

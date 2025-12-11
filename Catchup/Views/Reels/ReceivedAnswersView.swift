@@ -4,7 +4,6 @@
 //
 //  Created by Eric Lin on 11/8/25.
 //
-// View/Reels/ReceivedAnswersView.swift
 
 import SwiftUI
 import UIKit
@@ -27,7 +26,7 @@ private func colorForCategory(_ category: String?) -> Color {
     case let c? where c.contains("gratitude"):
         base = Color("CU.Yellow")
     default:
-        base = Color.black   // fallback
+        base = Color.black
     }
 
     return base

@@ -12,7 +12,7 @@ struct User: Codable, Identifiable {
     let uid: String
     let displayName: String
     let username: String
-    let password_hash: String?      // not used; FirebaseAuth stores passwords securely
+    let password_hash: String?
     let photoURL: String?
     let createdAt: Date
     let updatedAt: Date

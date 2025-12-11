@@ -169,8 +169,10 @@ Here are some users that the testers are encouraged to use for testing out the m
 
 - johnpork@gmail.com : johnpork
 - ericlin@gmail.com : ericlin
-- tester1@gmail.com : tester1
+- janepork@gmail.com : janepork
 - tester2@gmail.com : tester2
+
+The app is originally tested on the Iphone 17 pro simulator.
 
 ### 3. Explore the app!
 
@@ -179,7 +181,7 @@ Here are some users that the testers are encouraged to use for testing out the m
 The app is divided into homepage, sent answer page, received answer page, and profile as seen in the navigation bar at the bottom.
 
 - Homepage
-	- Add Friend: The user can add friend at the top right with the add friend icon by searching up their username (there is currently no protection on adding a user that is already a friend with the user). There is a feedback when no user is found.
+	- Add Friend: The user can add friend at the top right with the add friend icon by searching up their username. There is a feedback for when no user is found and when user tries to add a friend that is already their friend.
 	- Notification: There is a local notification tab at the top right (which will have a red icon when there is incoming notification). This page includes friend request notification and a notification for when a friend of the user send them a new answer. The user can accept/decline friend request here. The notifications for received answer are automatically cleared when the user exits the page instead of having to click on each one to clear them out. Alternatively, the user can click on the notification to see the receivedanswer page.
 	- Answer Banner: There is a banner at the top which indicates the most recent response a user received from their friend. The heart emoji doesn't do anything at the moment. 
 	- Answering questions: The user can click on one of the categories to answer the prompt. The user can skip to a next question (although there is a chance of question duplication due to the limited size of the question lists we have loaded). The user can type their answer, select which friend(s) they want the answer to be visible to, and send the answer. 
@@ -187,6 +189,7 @@ The app is divided into homepage, sent answer page, received answer page, and pr
 	- The user can scroll through (reel style up-down) the answers they have sent to their friend. The background color is corresponded to the question-theme color. This page allow the user to see what reactions or comments they recieved from their friend(s).
 - Received Answer Page
 	- Similar to Sent Answer Page but for the answers user received from their friends. User can react/comment on the answers. 
+	- There is a share button at the top right that will take a screenshot of the response, allowing the user to send a direct message to their friend(s) through a messaging app to chat about the response further (instead of implementing a chat feature in our app).
 - Profile page
 	- Profile banner: The user can see their profile banner which displays their profile picture, name, and username. It also indicates their "App wide streak".
 	- Streak: App Wide streak is incremented by 1 when the user answers for each day. The Streak starts out at 0. If the user does not answer before midnight, the streak will reset **the next time** the user answers (back to 1). For example, John Doe has a app-wide streak of 2 as he answered on Monday and Tuesday which incremented his streak from 0->1->2. On Wednesday, he did not answer. When he comes back on Thursday, he sees that his streak is still 2, but as soon as he answers, it reset back to 1. Another example, if user had a streak of 1 with their friend on Monday, did not answer on Tuesday, and answered again on Wednesday, they would still see a streak of 1 as the streak resets back to 1 (it increments from 0->1 but since there is no cron job to reset the streak, 0 never shows up).

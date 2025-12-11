@@ -5,7 +5,6 @@
 //  Created by Intat Tochirakul on 8/11/2568 BE.
 //
 
-// Repository/AnswersRepository.swift
 import Foundation
 import FirebaseFirestore
 
@@ -24,7 +23,7 @@ struct AnswerDoc: Identifiable {
 final class AnswersRepository: AnswersRepositoryType {
     private let db = Firestore.firestore()
 
-    /// Create a text-only answer and return its id.
+    // Create a text-only answer and return its id.
     func createAnswer(
         promptText: String,
         category: String?,
@@ -47,11 +46,9 @@ final class AnswersRepository: AnswersRepositoryType {
         return doc.documentID
     }
 
-    /// Stream of received answers for a user, newest first.
+    // Stream of received answers for a user, newest first.
     func receivedAnswersStream(for uid: String) -> AsyncThrowingStream<[AnswerDoc], Error> {
         AsyncThrowingStream { continuation in
-            // Note: This query may require a Firestore composite index:
-            // answers where recipients array-contains + order by createdAt desc
             let qs = db.collection("answers")
                 .whereField("recipients", arrayContains: uid)
                 .order(by: "createdAt", descending: true)
@@ -80,8 +77,8 @@ final class AnswersRepository: AnswersRepositoryType {
 }
 
 extension AnswersRepository {
-
-    /// Stream comments for one answer (oldest first).
+    // MARK: - Comments
+    // Stream comments for one answer (oldest first).
     func commentsStream(for answerId: String)
         -> AsyncThrowingStream<[Comment], Error>
     {
@@ -109,7 +106,7 @@ extension AnswersRepository {
         }
     }
 
-    /// Add a new comment to an answer.
+    // Add a new comment to an answer.
     func addComment(
         to answerId: String,
         authorUid: String,
@@ -137,7 +134,7 @@ extension AnswersRepository {
 
 extension AnswersRepository {
 
-    /// Stream reactions for one answer.
+    // Stream reactions for one answer.
     func reactionsStream(for answerId: String)
         -> AsyncThrowingStream<[Reaction], Error>
     {
@@ -164,7 +161,7 @@ extension AnswersRepository {
         }
     }
 
-    /// Toggle one emoji reaction for a given user on a given answer.
+    // Toggle one emoji reaction for a given user on a given answer.
     func toggleReaction(
         for answerId: String,
         emoji: String,
@@ -174,7 +171,6 @@ extension AnswersRepository {
             .document(answerId)
             .collection("reactions")
 
-        // Deterministic doc id: emoji + user
         let docId = "\(emoji)_\(userUid)"
         let docRef = reactionsRef.document(docId)
 
@@ -195,7 +191,7 @@ extension AnswersRepository {
 }
 
 extension AnswersRepository {
-    /// Stream of answers the user has SENT (authored), newest first.
+    // Stream of answers the user has SENT (authored), newest first.
     func sentAnswersStream(for uid: String) -> AsyncThrowingStream<[AnswerDoc], Error> {
         AsyncThrowingStream { continuation in
             let qs = db.collection("answers")

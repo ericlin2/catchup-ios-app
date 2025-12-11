@@ -37,7 +37,6 @@ final class SentAnswersController: ObservableObject {
                     }
                 }
             } catch {
-                // TODO: handle error if you want
             }
         }
     }

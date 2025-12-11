@@ -45,8 +45,6 @@ struct ProfileView: View {
                         }
                         .buttonStyle(.plain)
 
-                        ProfileRowButton(title: "Notifications") { /* TODO */ }
-
                         Button(action: { auth.signOut() }) {
                             HStack {
                                 Image(systemName: "rectangle.portrait.and.arrow.right")
@@ -84,8 +82,8 @@ private struct ProfileHeaderCard: View {
     let name: String
     let username: String
     let joined: String
-    var photoURL: String? = nil          // add
-    var avatarKey: String? = nil         // add
+    var photoURL: String? = nil
+    var avatarKey: String? = nil
     let streakDays: Int
 
 
@@ -95,7 +93,7 @@ private struct ProfileHeaderCard: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 14) {
-                    AvatarView(photoURL: photoURL, avatarKey: avatarKey, size: 56)  // ← use it
+                    AvatarView(photoURL: photoURL, avatarKey: avatarKey, size: 56)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(name).font(.title3.weight(.semibold)).foregroundStyle(.white)
                         Text("@\(username)").font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.95))

@@ -10,7 +10,7 @@ import SwiftUI
 
 struct NotificationsView: View {
     @StateObject private var vm = NotificationsController()
-    @State private var showReceivedAnswers = false   // 👈 new
+    @State private var showReceivedAnswers = false
 
     var body: some View {
         NavigationStack {
@@ -41,7 +41,7 @@ struct NotificationsView: View {
                             AnswerSharedRow(
                                 notification: n,
                                 vm: vm,
-                                onOpen: { showReceivedAnswers = true }   // 👈 push reel view
+                                onOpen: { showReceivedAnswers = true }
                             )
                         }
                     }
@@ -133,7 +133,6 @@ private struct AnswerSharedRow: View {
             Task {
                 // mark this notification as read in Firestore + remove from list
                 await vm.markRead(notification)
-                // then navigate to ReceivedAnswersView
                 onOpen()
             }
         } label: {

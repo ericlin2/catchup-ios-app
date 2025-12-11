@@ -27,7 +27,7 @@ final class FriendsRepository: FriendsRepositoryType {
         )
     }
 
-    /// Write friend_requests/{pairId} with status "pending"
+    // Write friend_requests/{pairId} with status "pending"
     func sendRequest(from uid: String, to otherUid: String) async throws -> FriendRequestDTO {
         let pid = pairId(uid, otherUid)
         let nowTs = Timestamp(date: Date())
@@ -41,6 +41,8 @@ final class FriendsRepository: FriendsRepositoryType {
         try await db.collection("friendships").document(pid).setData(data, merge: true)
         return FriendRequestDTO(pairId: pid, userA: uid, userB: otherUid, status: "pending", requestedBy: uid, createdAt: nowTs.dateValue())
     }
+    
+    //MARK: Accept friend request
     func accept(pairId: String) async throws {
            let ref = db.collection("friendships").document(pairId)
            let snap = try await ref.getDocument()
@@ -78,7 +80,7 @@ final class FriendsRepository: FriendsRepositoryType {
            try await batch.commit()
        }
 
-    /// Accept request → set status=accepted + write users/{uid}/friends sub-docs
+    // Accept request → set status=accepted + write users/{uid}/friends sub-docs
     func acceptRequest(_ req: FriendRequestDTO,
                        aDisplay: String, aUsername: String,
                        bDisplay: String, bUsername: String) async throws {
@@ -107,12 +109,12 @@ final class FriendsRepository: FriendsRepositoryType {
         try await db.document("users/\(req.userB)/friends/\(req.userA)").setData(fb, merge: true)
     }
 
-    /// Decline request → status=declined
+    // MARK: Decline request → status=declined
     func declineRequest(_ req: FriendRequestDTO) async throws {
         try await db.collection("friendships").document(req.pairId).updateData(["status": "declined"])
     }
 
-    /// Live pending requests where current user is recipient (userB)
+    // MARK:  pending requests
     func pendingIncoming(for uid: String) -> AsyncThrowingStream<[FriendRequestDTO], Error> {
         AsyncThrowingStream { continuation in
             let qs = db.collection("friendships")

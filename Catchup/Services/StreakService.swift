@@ -19,7 +19,7 @@ final class StreakService {
 
     // MARK: - App-wide streak
 
-    /// Bump/reset app-wide streak when user answers today.
+    // Bump/reset app-wide streak when user answers today.
     func updateUserStreak(uid: String, timezoneId: String) async throws {
         let todayKey = StreakDate.dayKey(tzId: timezoneId)
         let ref = db.collection("users").document(uid)
@@ -57,8 +57,8 @@ final class StreakService {
 
     // MARK: - Friend streaks
 
-    /// Bump/reset the streak for every accepted friendship that involves this user.
-    /// "goes up by 1 if either friend answers that day"
+    // Bump/reset the streak for every accepted friendship that involves this user.
+    // "goes up by 1 if either friend answers that day"
     func updateFriendStreaksForUser(
         uid: String,
         recipients: [String],

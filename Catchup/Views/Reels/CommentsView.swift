@@ -11,19 +11,16 @@ struct CommentsView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var vm: CommentsController
 
-    // Creates its own controller from an AnswerDoc
     init(answer: AnswerDoc) {
         _vm = StateObject(wrappedValue: CommentsController(answer: answer))
     }
 
-    // Reuse an existing controller (for live count, etc.)
     init(controller: CommentsController) {
         _vm = StateObject(wrappedValue: controller)
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
             HStack {
                 Button {
                     dismiss()

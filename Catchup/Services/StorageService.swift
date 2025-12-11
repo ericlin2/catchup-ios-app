@@ -13,7 +13,7 @@ final class StorageService {
     private init() {}
     private let bucket = Storage.storage()
 
-    /// Upload avatar bytes and return a public HTTPS download URL string.
+    // Upload avatar bytes and return a public HTTPS download URL string.
     func uploadAvatar(uid: String, data: Data, contentType: String = "image/jpeg") async throws -> String {
         let ref = bucket.reference(withPath: "avatars/\(uid).jpg")
         let metadata = StorageMetadata()

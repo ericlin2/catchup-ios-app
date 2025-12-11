@@ -20,6 +20,7 @@ final class AuthController: ObservableObject {
         self.usersRepo = usersRepo
     }
 
+    //MARK: signup
     func signUp(displayName: String, username: String, email: String, password: String) async {
         guard !displayName.isEmpty, !username.isEmpty else { errorMessage = "Fill all fields."; return }
         isBusy = true; defer { isBusy = false }
@@ -59,6 +60,7 @@ final class AuthController: ObservableObject {
         }
     }
 
+    //MARK: signin
     func signIn(email: String, password: String) async {
         isBusy = true; defer { isBusy = false }
         do {
@@ -68,7 +70,7 @@ final class AuthController: ObservableObject {
             errorMessage = error.localizedDescription
         }
     }
-
+    //MARK: signout
     func signOut() {
         try? service.auth.signOut()
     }

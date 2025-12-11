@@ -32,9 +32,8 @@ final class HomeController: ObservableObject {
                 for try await docs in answersRepo.receivedAnswersStream(for: uid) {
                     let top = Array(docs.prefix(limit))
 
-                    // Build authorUid -> photoURL map
                     var photoByUid: [String: String] = [:]
-                    let authorUids = Array(Set(top.compactMap { $0.authorUid }))  // [String]
+                    let authorUids = Array(Set(top.compactMap { $0.authorUid }))
                     if !authorUids.isEmpty, let profiles = try? await usersRepo.getMany(uids: authorUids) {
                         for (id, user) in profiles {
                             if let p = user.photoURL, !p.isEmpty {
@@ -45,7 +44,7 @@ final class HomeController: ObservableObject {
 
                     let mapped: [AnswerCardVM] = top.map { d in
                         let auid = d.authorUid ?? ""
-                        let photo = photoByUid[auid]  // String?
+                        let photo = photoByUid[auid]
                         return AnswerCardVM(
                             id: d.id,
                             promptText: d.promptText,
@@ -59,8 +58,7 @@ final class HomeController: ObservableObject {
                     await MainActor.run { self.heroAnswers = mapped }
                 }
             } catch {
-                // Optional: log error
-                // print("HomeController stream error: \(error)")
+                print("HomeController stream error: \(error)")
             }
         }
     }
@@ -72,12 +70,11 @@ final class HomeController: ObservableObject {
     }
 }
 
-/// Lightweight VM for the hero card
 struct AnswerCardVM: Identifiable, Hashable {
     let id: String
     let promptText: String
     let authorName: String
-    let authorPhotoURL: String?   // used by the hero avatar
+    let authorPhotoURL: String?
     let category: String?
     let createdAt: Date
 }

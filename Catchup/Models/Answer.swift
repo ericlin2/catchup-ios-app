@@ -18,7 +18,7 @@ struct Answer: Identifiable {
     let photoURL: String?
     let text: String
     let createdAt: Date
-    let recipients: [String]  // list of UIDs
+    let recipients: [String]
 }
 
 enum AnswerMapper {

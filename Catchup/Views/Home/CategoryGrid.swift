@@ -22,7 +22,7 @@ struct CategoryGrid: View {
               icon: "person.2.fill"),
         .init(category: .wouldYouRather,
               title: "Would You Rather",
-              subtitle: "Use your imagination!",
+              subtitle: "Use your imagination in tricky situations!",
               color: Color(asset: "CU.Green", fallback: .green),
               icon: "die.face.5.fill"),
         .init(category: .goals,
@@ -81,12 +81,10 @@ struct CategoryCard: View {
 
     var body: some View {
         Button(action: {
-            // tiny haptic (optional—remove if you dislike logs in Simulator)
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
                 pressed = true
             }
-            // defer reset so the scale animates back
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
                 withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) {
                     pressed = false
@@ -110,10 +108,11 @@ struct CategoryCard: View {
                     Text(item.title)
                         .font(.headline)
                         .foregroundStyle(.white)
+
                     Text(item.subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.85))
-                        .lineLimit(2)
+                       .font(.caption)
+                       .foregroundStyle(.white.opacity(0.9))
+                       .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(16)
                 .background(
@@ -121,7 +120,7 @@ struct CategoryCard: View {
                         Spacer()
                         RoundedRectangle(cornerRadius: 18)
                             .fill(.black.opacity(0.15))
-                            .frame(height: 40)
+                            .frame(height: 50)
                     }
                 )
             }

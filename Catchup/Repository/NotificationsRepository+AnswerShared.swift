@@ -8,7 +8,7 @@
 import FirebaseFirestore
 
 extension NotificationsRepository {
-    /// Create a notification when an answer is shared with a friend
+    // Create a notification when an answer is shared with a friend
     func notifyAnswerShared(from author: User, to recipientUid: String, answerId: String) async throws {
         let doc = Firestore.firestore().collection("notifications").document()
         let data: [String: Any] = [

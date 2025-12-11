@@ -5,7 +5,6 @@
 //  Created by Nick Jitjang on 10/29/25.
 //
 
-// Repository/UsersRepository.swift
 import Foundation
 import FirebaseFirestore
 
@@ -40,14 +39,14 @@ final class UsersRepository: UsersRepositoryType {
     }
 }
 
-// MARK: - Mapping between User and [String: Any] (no FirestoreSwift needed)
+// MARK: - Mapping between User and [String: Any]
 enum UserMapper {
     static func dict(from u: User) -> [String: Any] {
         [
             "uid": u.uid,
             "displayName": u.displayName,
             "username": u.username,
-            "password_hash": NSNull(),                       // don't store real password
+            "password_hash": NSNull(),
             "photoURL": u.photoURL as Any,
             "createdAt": Timestamp(date: u.createdAt),
             "updatedAt": Timestamp(date: u.updatedAt),
@@ -74,7 +73,7 @@ enum UserMapper {
             uid: uid,
             displayName: data["displayName"] as? String ?? "",
             username: data["username"] as? String ?? "",
-            password_hash: data["password_hash"] as? String,               // will likely be nil
+            password_hash: data["password_hash"] as? String,
             photoURL: data["photoURL"] as? String,
             createdAt: ts("createdAt"),
             updatedAt: ts("updatedAt"),

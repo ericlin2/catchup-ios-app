@@ -8,7 +8,7 @@
 import FirebaseFirestore
 
 extension UsersRepository {
-    /// Merge updates to a user profile doc.
+    // Merge updates to a user profile doc for profile setting.
     func updateProfile(uid: String,
                        displayName: String? = nil,
                        username: String? = nil,

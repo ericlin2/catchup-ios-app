@@ -63,7 +63,7 @@ class MyFriendsController: ObservableObject {
                         username: u.username.isEmpty ? "unknown" : u.username,
                         photoURL: u.photoURL,
                         since: e.since,
-                        streaks: streakVal           // ← ADD
+                        streaks: streakVal
                     )
                 } else {
                     return FriendRowVM(
@@ -72,7 +72,7 @@ class MyFriendsController: ObservableObject {
                         username: "unknown",
                         photoURL: nil,
                         since: e.since,
-                        streaks: streakVal           // ← ADD
+                        streaks: streakVal
                     )
                 }
             }
@@ -84,12 +84,12 @@ class MyFriendsController: ObservableObject {
     }
 
 
-    // Fallback: fetch each user one-by-one (slower but robust)
+    // Fallback: fetch each user one-by-one
     func loadProfilesIndividually(for edges: [FriendLite]) async {
         var rows: [FriendRowVM] = []
 
         for e in edges {
-            let streakVal = e.streaks   // ← ADD
+            let streakVal = e.streaks
 
             if let u = try? await usersRepo.get(uid: e.friendUid) {
                 rows.append(FriendRowVM(
@@ -98,7 +98,7 @@ class MyFriendsController: ObservableObject {
                     username: u.username.isEmpty ? "unknown" : u.username,
                     photoURL: u.photoURL,
                     since: e.since,
-                    streaks: streakVal         // ← ADD
+                    streaks: streakVal
                 ))
             } else {
                 rows.append(FriendRowVM(
@@ -107,7 +107,7 @@ class MyFriendsController: ObservableObject {
                     username: "unknown",
                     photoURL: nil,
                     since: e.since,
-                    streaks: streakVal         // ← ADD
+                    streaks: streakVal
                 ))
             }
         }

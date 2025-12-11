@@ -12,14 +12,13 @@ final class LocalPushCoordinator {
     static let shared = LocalPushCoordinator()
     private init() {}
 
-    /// (Idempotent) ensure daily notifications exist
     func ensureDailySchedules(pushEnabled: Bool, inAppNotification: Bool) {
         guard pushEnabled && inAppNotification else {
             NotificationService.shared.cancelAll()
             return
         }
 
-        // 1) 9:00 AM – repeating "New Question"
+        // MARK: 1) 9:00 AM – repeating "New Question"
         let newQ = LocalNotification(
             id: AppNotifID.newQuestionDaily,
             title: "New Question",
@@ -29,7 +28,7 @@ final class LocalPushCoordinator {
         )
         NotificationService.shared.schedule(newQ)
 
-        // 2) 9:00 PM – one-shot streak reminders for the next 7 days
+        // MARK: 2) 9:00 PM – one-shot streak reminders for the next 7 days
         let calendar = Calendar.current
         for offset in 0..<7 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: Date()) else { continue }
@@ -48,7 +47,7 @@ final class LocalPushCoordinator {
         }
     }
 
-    /// Call after the user answers *today's* question
+    // MARK: Call after the user answers todays question
     func cancelTonightsStreakReminder() {
         let todayId = AppNotifID.streakReminder(for: Date())
         NotificationService.shared.cancel(ids: [todayId])

@@ -20,7 +20,7 @@ struct AppNotificationLite: Identifiable {
 final class NotificationsRepository: NotificationsRepositoryType {
     private let db = Firestore.firestore()
 
-    /// Create a friendRequest notification for the recipient
+    // Create a friendRequest notification for the recipient
     func createFriendRequestNotification(recipientUid: String,
                                          fromUid: String,
                                          fromName: String,
@@ -41,6 +41,7 @@ final class NotificationsRepository: NotificationsRepositoryType {
         try await db.collection("notifications").document(id).setData(payload)
     }
 
+    // Fetch new friend requests
     func unreadFriendRequests(for uid: String) -> AsyncThrowingStream<[AppNotificationLite], Error> {
         AsyncThrowingStream { continuation in
             let qs = db.collection("notifications")
@@ -67,8 +68,7 @@ final class NotificationsRepository: NotificationsRepositoryType {
         }
     }
     
-    // Unified inbox: all unread notifications (friend requests + answers, etc.)
-
+    // Fetch new answers notifications
     func unreadInbox(for uid: String) -> AsyncThrowingStream<[AppNotificationLite], Error> {
         AsyncThrowingStream { continuation in
             let qs = db.collection("notifications")

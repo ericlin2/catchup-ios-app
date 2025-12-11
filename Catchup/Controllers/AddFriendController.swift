@@ -5,7 +5,6 @@
 //  Created by Nick Jitjang on 10/29/25.
 //
 
-// Controller/AddFriendController.swift
 import Foundation
 import FirebaseAuth
 import FirebaseFirestore
@@ -48,7 +47,7 @@ final class AddFriendController: ObservableObject {
         }
     }
 
-    // Username prefix search
+    // MARK: Username prefix search
     func search() async {
         guard !query.isEmpty else {
             results = []
@@ -96,6 +95,8 @@ final class AddFriendController: ObservableObject {
             }
         }
     }
+    
+    //MARK: send friend request
 
     func sendRequest(to target: UserLite) async {
         guard !myUid.isEmpty, myUid != target.uid else { return }
