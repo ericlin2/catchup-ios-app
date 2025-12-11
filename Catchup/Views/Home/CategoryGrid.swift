@@ -22,7 +22,7 @@ struct CategoryGrid: View {
               icon: "person.2.fill"),
         .init(category: .wouldYouRather,
               title: "Would You Rather",
-              subtitle: "Use your imagination in tricky situations!",
+              subtitle: "Use your imagination!",
               color: Color(asset: "CU.Green", fallback: .green),
               icon: "die.face.5.fill"),
         .init(category: .goals,
@@ -92,11 +92,13 @@ struct CategoryCard: View {
             }
             onTap()
         }) {
-            ZStack(alignment: .bottomLeading) {
+            ZStack {
+                // Card background
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(item.color)
 
-                VStack(alignment: .leading, spacing: 6) {
+                // Icon + title (top area)
+                VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Spacer()
                         Image(systemName: item.icon)
@@ -104,25 +106,37 @@ struct CategoryCard: View {
                             .foregroundStyle(.white.opacity(0.9))
                             .accessibilityHidden(true)
                     }
-                    Spacer()
+
+                    Spacer(minLength: 4)
+
                     Text(item.title)
                         .font(.headline)
                         .foregroundStyle(.white)
 
-                    Text(item.subtitle)
-                       .font(.caption)
-                       .foregroundStyle(.white.opacity(0.9))
-                       .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 42) // push title up away from bottom band
                 }
                 .padding(16)
-                .background(
-                    VStack {
-                        Spacer()
+
+                // Subtitle band pinned to bottom with fixed height
+                VStack {
+                    Spacer()
+                    ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 18)
                             .fill(.black.opacity(0.15))
-                            .frame(height: 50)
+
+                        Text(item.subtitle)
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.9))
+                            .lineLimit(2) // <= at most 2 lines
+                            .multilineTextAlignment(.leading)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                )
+                    .frame(height: 50) // <= fixed band height
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+                }
             }
             .frame(height: 130)
             .shadow(color: .black.opacity(0.08), radius: 8, y: 6)
