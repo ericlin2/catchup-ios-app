@@ -41,7 +41,7 @@ struct CategoryGrid: View {
                            GridItem(.flexible(), spacing: 16)]
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 16) {
+        LazyVGrid(columns: columns, spacing: 24) {
             ForEach(items) { it in
                 CategoryCard(item: it) { onSelect(it.category) }
             }
