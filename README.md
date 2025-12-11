@@ -176,6 +176,8 @@ The app is originally tested on the Iphone 17 pro simulator.
 
 ### 3. Explore the app!
 
+Note: Dark mode is not fully supported yet. For the best experience, please switch to Light Mode.”
+
 ## Notes on the features of the App (revisit this to test out indiviudal features)
 
 The app is divided into homepage, sent answer page, received answer page, and profile as seen in the navigation bar at the bottom.
